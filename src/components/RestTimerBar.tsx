@@ -64,13 +64,17 @@ export function RestTimerBar({
                   type="button"
                   onClick={onToggleAutoStart}
                   title="Tự động đếm ngược khi tích hoàn thành set"
-                  className={`text-[11px] px-2 py-0.5 rounded-full border transition-colors cursor-pointer ${
-                    autoStart
-                      ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                      : 'bg-slate-800/80 border-slate-700 text-slate-400'
-                  }`}
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center -my-2.5 cursor-pointer"
                 >
-                  Auto: {autoStart ? 'Bật' : 'Tắt'}
+                  <span
+                    className={`text-[11px] px-2 py-0.5 rounded-full border transition-colors ${
+                      autoStart
+                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                        : 'bg-slate-800/80 border-slate-700 text-slate-400'
+                    }`}
+                  >
+                    Auto: {autoStart ? 'Bật' : 'Tắt'}
+                  </span>
                 </button>
               </div>
               <p className="text-[11px] text-slate-400">

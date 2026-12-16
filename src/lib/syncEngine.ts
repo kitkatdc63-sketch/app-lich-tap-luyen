@@ -42,22 +42,27 @@ export function loadLocalState(): AppState {
       !hasLegacyDefaultTemplates
         ? parsed.templates.map((tpl) => ({
             ...tpl,
-            exercises: tpl.exercises.map((ex) => {
-              const ref = defaultByName.get(ex.name.trim().toLowerCase());
-              if (!ref) return ex;
-              return {
-                ...ex,
-                primaryMuscles:
-                  ex.primaryMuscles && ex.primaryMuscles.length > 0
-                    ? ex.primaryMuscles
-                    : ref.primaryMuscles,
-                secondaryMuscles:
-                  ex.secondaryMuscles && ex.secondaryMuscles.length > 0
-                    ? ex.secondaryMuscles
-                    : ref.secondaryMuscles,
-                guideImage: ex.guideImage || ref.guideImage,
-              };
-            }),
+            exercises: Array.isArray(tpl.exercises)
+              ? tpl.exercises.map((ex) => {
+                  const ref = defaultByName.get(ex.name.trim().toLowerCase());
+                  if (!ref) return ex;
+                  return {
+                    ...ex,
+                    primaryMuscles:
+                      ex.primaryMuscles && ex.primaryMuscles.length > 0
+                        ? ex.primaryMuscles
+                        : ref.primaryMuscles,
+                    secondaryMuscles:
+                      ex.secondaryMuscles && ex.secondaryMuscles.length > 0
+                        ? ex.secondaryMuscles
+                        : ref.secondaryMuscles,
+                    guideImage: ex.guideImage || ref.guideImage,
+                    personalNotes: ex.personalNotes ?? ref.personalNotes,
+                    images:
+                      ex.images && ex.images.length > 0 ? ex.images : ref.images,
+                  };
+                })
+              : [],
           }))
         : defaults;
 

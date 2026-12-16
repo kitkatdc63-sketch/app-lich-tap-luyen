@@ -172,6 +172,15 @@ export function ActiveWorkoutView({
   const [lightboxImg, setLightboxImg] = useState<{ src: string; title: string } | null>(null);
   const [savedToast, setSavedToast] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!lightboxImg) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxImg(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxImg]);
+
   const exerciseCatalog = useMemo(
     () => getUniqueExerciseCatalog(templates),
     [templates]

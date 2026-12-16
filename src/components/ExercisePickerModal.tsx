@@ -138,7 +138,7 @@ export function ExercisePickerModal({
                   key={cat}
                   type="button"
                   onClick={() => setCategory(cat)}
-                  className={`shrink-0 min-h-[38px] px-3 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
+                  className={`shrink-0 min-h-[44px] px-3 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
                     active
                       ? 'bg-lime-400 text-slate-950 border-lime-300'
                       : 'bg-[#121620] text-slate-300 border-slate-800 hover:border-slate-700'

@@ -287,7 +287,7 @@ export function AnalyticsView({ templates, sessions }: AnalyticsViewProps) {
                             {formatFullDate(pt.dateISO)}
                           </p>
                           <p className="text-lime-300 tabular-nums">
-                            Max Weight: <b>{pt.maxWeight} kg</b>
+                            Mức tạ cao nhất: <b>{pt.maxWeight} kg</b>
                           </p>
                           <p className="text-sky-300 tabular-nums">
                             Reps (nặng nhất / tổng): <b>{pt.heaviestReps}</b> /{' '}

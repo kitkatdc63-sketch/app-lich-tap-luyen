@@ -147,7 +147,13 @@ export function App() {
   };
 
   const adjustTimer = (delta: number) => {
-    setTimerRemaining((prev) => Math.max(0, prev + delta));
+    setTimerRemaining((prev) => {
+      const next = Math.max(0, prev + delta);
+      if (next <= 0) {
+        setTimerRunning(false);
+      }
+      return next;
+    });
     setTimerTotal((prev) => Math.max(15, prev + delta));
   };
 

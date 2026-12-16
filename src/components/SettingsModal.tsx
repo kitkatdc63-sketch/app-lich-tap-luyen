@@ -108,11 +108,28 @@ export function SettingsModal({
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const parsed = JSON.parse(String(reader.result)) as AppState;
+        const parsed = JSON.parse(String(reader.result)) as Partial<AppState>;
         if (!Array.isArray(parsed.templates) || !Array.isArray(parsed.sessions)) {
           throw new Error('File JSON không đúng định dạng KTtrack.');
         }
-        onImportState(parsed);
+        const normalized: AppState = {
+          templates: parsed.templates,
+          sessions: parsed.sessions,
+          metrics: Array.isArray(parsed.metrics) ? parsed.metrics : [],
+          settings: {
+            ...appState.settings,
+            ...(parsed.settings && typeof parsed.settings === 'object'
+              ? parsed.settings
+              : {}),
+          },
+          deletedSessionIds: Array.isArray(parsed.deletedSessionIds)
+            ? parsed.deletedSessionIds
+            : [],
+          deletedTemplateIds: Array.isArray(parsed.deletedTemplateIds)
+            ? parsed.deletedTemplateIds
+            : [],
+        };
+        onImportState(normalized);
         setAuthMsg({ type: 'ok', text: 'Đã nhập dữ liệu JSON thành công!' });
       } catch (err) {
         setAuthMsg({
@@ -161,7 +178,7 @@ export function SettingsModal({
               )}
               <div>
                 <h3 className="text-sm font-bold text-white">
-                  Supabase Cloud Sync
+                  Đồng bộ đám mây (Supabase)
                 </h3>
                 <p className="text-xs text-slate-400">
                   {user
@@ -209,7 +226,7 @@ export function SettingsModal({
                 <button
                   type="button"
                   onClick={() => setAuthMode('login')}
-                  className={`flex-1 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
+                  className={`flex-1 min-h-[44px] flex items-center justify-center rounded-md text-xs font-semibold cursor-pointer ${
                     authMode === 'login'
                       ? 'bg-lime-400 text-slate-950'
                       : 'text-slate-400'
@@ -220,7 +237,7 @@ export function SettingsModal({
                 <button
                   type="button"
                   onClick={() => setAuthMode('signup')}
-                  className={`flex-1 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
+                  className={`flex-1 min-h-[44px] flex items-center justify-center rounded-md text-xs font-semibold cursor-pointer ${
                     authMode === 'signup'
                       ? 'bg-lime-400 text-slate-950'
                       : 'text-slate-400'

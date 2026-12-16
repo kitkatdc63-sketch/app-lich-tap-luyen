@@ -310,7 +310,7 @@ export function TemplateEditorView({
                       </label>
                       <label className="space-y-1">
                         <span className="text-[11px] text-slate-400">
-                          Target Reps (vd: 8–12)
+                          Mục tiêu Reps (vd: 8–12)
                         </span>
                         <input
                           type="text"
