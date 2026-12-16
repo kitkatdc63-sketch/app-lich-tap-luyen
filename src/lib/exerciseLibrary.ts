@@ -1,0 +1,88 @@
+import type {
+  ExerciseTemplate,
+  LoggedExercise,
+  WorkoutTemplate,
+} from '../types/workout';
+
+export const MUSCLE_CATEGORIES = [
+  'Tất cả',
+  'Ngực',
+  'Lưng / Xô',
+  'Vai',
+  'Tay trước',
+  'Tay sau',
+  'Chân / Mông',
+  'Bụng / Core',
+  'Khác',
+] as const;
+
+export function getMuscleCategory(muscleGroup: string): string {
+  const lower = muscleGroup.toLowerCase();
+  if (lower.includes('ngực')) return 'Ngực';
+  if (lower.includes('lưng') || lower.includes('xô') || lower.includes('toàn thân sau')) {
+    return 'Lưng / Xô';
+  }
+  if (lower.includes('vai')) return 'Vai';
+  if (lower.includes('tay trước')) return 'Tay trước';
+  if (lower.includes('tay sau')) return 'Tay sau';
+  if (
+    lower.includes('đùi') ||
+    lower.includes('chân') ||
+    lower.includes('mông') ||
+    lower.includes('bắp chuối')
+  ) {
+    return 'Chân / Mông';
+  }
+  if (lower.includes('bụng') || lower.includes('core')) return 'Bụng / Core';
+  return 'Khác';
+}
+
+function shortCategoryLabel(cat: string): string {
+  if (cat === 'Lưng / Xô') return 'Lưng';
+  if (cat === 'Chân / Mông') return 'Chân';
+  if (cat === 'Bụng / Core') return 'Bụng';
+  return cat;
+}
+
+export function deriveSessionName(exercises: LoggedExercise[]): string {
+  if (exercises.length === 0) return 'Buổi tập hôm nay';
+  const uniqueLabels: string[] = [];
+  for (const ex of exercises) {
+    const cat = shortCategoryLabel(getMuscleCategory(ex.muscleGroup));
+    if (cat !== 'Khác' && !uniqueLabels.includes(cat)) {
+      uniqueLabels.push(cat);
+    }
+  }
+  if (uniqueLabels.length === 0) return 'Buổi tập tự do';
+  if (uniqueLabels.length <= 3) return uniqueLabels.join(' + ');
+  return `${uniqueLabels.slice(0, 3).join(' + ')} + ...`;
+}
+
+export function getUniqueExerciseCatalog(
+  templates: WorkoutTemplate[]
+): ExerciseTemplate[] {
+  const map = new Map<string, ExerciseTemplate>();
+
+  for (const tpl of templates) {
+    for (const ex of tpl.exercises) {
+      const key = ex.name.trim().toLowerCase();
+      const existing = map.get(key);
+      if (!existing) {
+        map.set(key, { ...ex });
+      } else {
+        // Merge richest notes and images if duplicate appears across templates
+        map.set(key, {
+          ...existing,
+          personalNotes: existing.personalNotes || ex.personalNotes,
+          defaultNote: existing.defaultNote || ex.defaultNote,
+          images:
+            existing.images && existing.images.length > 0
+              ? existing.images
+              : ex.images,
+        });
+      }
+    }
+  }
+
+  return Array.from(map.values());
+}
