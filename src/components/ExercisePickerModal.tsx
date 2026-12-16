@@ -12,6 +12,7 @@ interface ExercisePickerModalProps {
   onClose: () => void;
   catalog: ExerciseTemplate[];
   selectedExerciseNames: string[];
+  initialCategory?: string;
   onAddExercise: (exercise: ExerciseTemplate) => void;
 }
 
@@ -20,6 +21,7 @@ export function ExercisePickerModal({
   onClose,
   catalog,
   selectedExerciseNames,
+  initialCategory = 'Tất cả',
   onAddExercise,
 }: ExercisePickerModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -33,11 +35,13 @@ export function ExercisePickerModal({
     const dialog = dialogRef.current;
     if (!dialog) return;
     if (open && !dialog.open) {
+      setCategory(initialCategory || 'Tất cả');
+      setSearch('');
       dialog.showModal();
     } else if (!open && dialog.open) {
       dialog.close();
     }
-  }, [open]);
+  }, [open, initialCategory]);
 
   const countsByName = useMemo(() => {
     const map = new Map<string, number>();

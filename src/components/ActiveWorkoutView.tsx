@@ -41,6 +41,7 @@ import {
   type WorkoutTemplate,
 } from '../types/workout';
 import { ExercisePickerModal } from './ExercisePickerModal';
+import { WeeklyRadarStrip } from './WeeklyRadarStrip';
 
 interface ActiveWorkoutViewProps {
   templates: WorkoutTemplate[];
@@ -165,6 +166,7 @@ export function ActiveWorkoutView({
   );
 
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerInitialCategory, setPickerInitialCategory] = useState<string>('Tất cả');
   const [showTemplatesDrawer, setShowTemplatesDrawer] = useState(false);
   const [expandedGuides, setExpandedGuides] = useState<Record<string, boolean>>({});
   const [lightboxImg, setLightboxImg] = useState<{ src: string; title: string } | null>(null);
@@ -419,7 +421,10 @@ export function ActiveWorkoutView({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => setPickerOpen(true)}
+            onClick={() => {
+              setPickerInitialCategory('Tất cả');
+              setPickerOpen(true);
+            }}
             className="flex-1 min-w-[200px] min-h-[44px] px-4 rounded-xl bg-lime-400 hover:bg-lime-300 text-slate-950 font-bold text-sm flex items-center justify-center gap-1.5 shadow-lg shadow-lime-400/15 cursor-pointer transition-colors"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
@@ -495,6 +500,19 @@ export function ActiveWorkoutView({
         </div>
       )}
 
+      {/* Weekly Muscle Volume & Recovery Radar */}
+      <WeeklyRadarStrip
+        sessions={sessions}
+        workoutDate={workoutDate}
+        draftExercises={loggedExercises}
+        excludeSessionId={editingSession?.id}
+        hasSelectedExercises={loggedExercises.length > 0}
+        onSelectCategory={(cat) => {
+          setPickerInitialCategory(cat);
+          setPickerOpen(true);
+        }}
+      />
+
       {/* Clean Empty State when user hasn't picked exercises yet */}
       {loggedExercises.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-800 bg-[#121620]/70 p-8 text-center space-y-4">
@@ -515,7 +533,10 @@ export function ActiveWorkoutView({
           </div>
           <button
             type="button"
-            onClick={() => setPickerOpen(true)}
+            onClick={() => {
+              setPickerInitialCategory('Tất cả');
+              setPickerOpen(true);
+            }}
             className="min-h-[48px] px-6 rounded-2xl bg-gradient-to-r from-lime-400 to-emerald-400 hover:from-lime-300 hover:to-emerald-300 text-slate-950 font-bold text-sm inline-flex items-center gap-2 shadow-lg shadow-lime-400/15 cursor-pointer"
           >
             <Plus className="w-5 h-5 stroke-[2.5]" />
@@ -870,7 +891,10 @@ export function ActiveWorkoutView({
           {/* Quick Add Another Exercise */}
           <button
             type="button"
-            onClick={() => setPickerOpen(true)}
+            onClick={() => {
+              setPickerInitialCategory('Tất cả');
+              setPickerOpen(true);
+            }}
             className="w-full min-h-[48px] rounded-2xl border border-dashed border-slate-700 hover:border-lime-400 text-sm font-semibold text-lime-300 flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
@@ -918,6 +942,7 @@ export function ActiveWorkoutView({
         onClose={() => setPickerOpen(false)}
         catalog={exerciseCatalog}
         selectedExerciseNames={loggedExercises.map((e) => e.name)}
+        initialCategory={pickerInitialCategory}
         onAddExercise={handleAddExercise}
       />
 
