@@ -319,7 +319,7 @@ export function SettingsModal({
             onClick={() => {
               if (
                 window.confirm(
-                  'Khôi phục 5 buổi giáo án PPL-UL mặc định? (Lịch sử buổi tập đã lưu vẫn được giữ nguyên)'
+                  'Khôi phục danh sách 27 bài tập mặc định? (Lịch sử buổi tập đã lưu vẫn được giữ nguyên)'
                 )
               ) {
                 onResetTemplates();
@@ -328,7 +328,7 @@ export function SettingsModal({
             className="w-full min-h-[40px] rounded-xl bg-slate-800/70 hover:bg-slate-800 border border-slate-700/70 text-xs font-semibold text-slate-300 flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Khôi phục giáo án PPL-UL mặc định</span>
+            <span>Khôi phục danh sách 27 bài tập mặc định</span>
           </button>
         </section>
       </div>

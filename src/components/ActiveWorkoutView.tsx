@@ -526,7 +526,7 @@ export function ActiveWorkoutView({
             <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
               Chỉ hiển thị đúng những bài bạn muốn tập hôm nay — không bị rối mắt bởi cả giáo án dài. Ví dụ: ghép{' '}
               <span className="text-slate-200 font-medium">
-                Seated Dumbbell Shoulder Press
+                Bench Press (Smith Machine)
               </span>{' '}
               + <span className="text-slate-200 font-medium">Lat Pulldown</span>.
             </p>

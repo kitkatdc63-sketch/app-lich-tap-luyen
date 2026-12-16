@@ -233,7 +233,7 @@ export function App() {
                 KT<span className="text-lime-400">track</span>
               </h1>
               <p className="text-[10px] text-slate-400 hidden sm:block">
-                PPL-UL • Double Progression Coach
+                Lịch tập cá nhân • Double Progression Coach
               </p>
             </div>
           </div>

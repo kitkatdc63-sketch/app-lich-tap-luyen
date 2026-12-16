@@ -24,9 +24,18 @@ export function loadLocalState(): AppState {
       };
     }
     const parsed = JSON.parse(raw) as Partial<AppState>;
+    const hasLegacyDefaultTemplates =
+      Array.isArray(parsed.templates) &&
+      parsed.templates.length > 0 &&
+      parsed.templates.every((t) =>
+        t.id.startsWith('11111111-1111-4111-8111-11111111110')
+      );
+
     return {
       templates:
-        Array.isArray(parsed.templates) && parsed.templates.length > 0
+        Array.isArray(parsed.templates) &&
+        parsed.templates.length > 0 &&
+        !hasLegacyDefaultTemplates
           ? parsed.templates
           : createDefaultTemplates(),
       sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],

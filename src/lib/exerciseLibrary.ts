@@ -19,7 +19,12 @@ export const MUSCLE_CATEGORIES = [
 export function getMuscleCategory(muscleGroup: string): string {
   const lower = muscleGroup.toLowerCase();
   if (lower.includes('ngực')) return 'Ngực';
-  if (lower.includes('lưng') || lower.includes('xô') || lower.includes('toàn thân sau')) {
+  if (
+    lower.includes('lưng') ||
+    lower.includes('xô') ||
+    lower.includes('lat') ||
+    lower.includes('toàn thân sau')
+  ) {
     return 'Lưng / Xô';
   }
   if (lower.includes('vai')) return 'Vai';
