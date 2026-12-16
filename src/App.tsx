@@ -230,7 +230,7 @@ export function App() {
             </div>
             <div>
               <h1 className="text-sm sm:text-base font-extrabold tracking-tight text-white leading-none">
-                IronTrack <span className="text-lime-400">VN</span>
+                KT<span className="text-lime-400">track</span>
               </h1>
               <p className="text-[10px] text-slate-400 hidden sm:block">
                 PPL-UL • Double Progression Coach

@@ -97,7 +97,7 @@ export function SettingsModal({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `irontrack-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `kttrack-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -110,7 +110,7 @@ export function SettingsModal({
       try {
         const parsed = JSON.parse(String(reader.result)) as AppState;
         if (!Array.isArray(parsed.templates) || !Array.isArray(parsed.sessions)) {
-          throw new Error('File JSON không đúng định dạng IronTrack.');
+          throw new Error('File JSON không đúng định dạng KTtrack.');
         }
         onImportState(parsed);
         setAuthMsg({ type: 'ok', text: 'Đã nhập dữ liệu JSON thành công!' });

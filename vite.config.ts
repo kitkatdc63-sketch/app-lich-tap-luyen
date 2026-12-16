@@ -11,8 +11,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'exercise-images/*'],
       manifest: {
-        name: 'IronTrack VN — Lịch Tập Gym',
-        short_name: 'IronTrack',
+        name: 'KTtrack — Lịch Tập Gym',
+        short_name: 'KTtrack',
         lang: 'vi',
         description: 'Theo dõi lịch tập gym PPL-UL, Double Progression Coach & đồng bộ Supabase',
         theme_color: '#090B10',
