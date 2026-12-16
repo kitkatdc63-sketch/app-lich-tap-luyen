@@ -75,9 +75,18 @@ export function getUniqueExerciseCatalog(
       if (!existing) {
         map.set(key, { ...ex });
       } else {
-        // Merge richest notes and images if duplicate appears across templates
+        // Merge richest notes, muscle details, and images if duplicate appears across templates
         map.set(key, {
           ...existing,
+          primaryMuscles:
+            existing.primaryMuscles && existing.primaryMuscles.length > 0
+              ? existing.primaryMuscles
+              : ex.primaryMuscles,
+          secondaryMuscles:
+            existing.secondaryMuscles && existing.secondaryMuscles.length > 0
+              ? existing.secondaryMuscles
+              : ex.secondaryMuscles,
+          guideImage: existing.guideImage || ex.guideImage,
           personalNotes: existing.personalNotes || ex.personalNotes,
           defaultNote: existing.defaultNote || ex.defaultNote,
           images:

@@ -179,27 +179,49 @@ export function ExercisePickerModal({
                       : 'bg-[#0D111A] border-slate-800 hover:border-slate-700'
                   }`}
                 >
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-sm font-bold text-white leading-snug">
-                        {ex.name}
-                      </span>
-                      {ex.images && ex.images.length > 0 && (
-                        <ImageIcon className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                      )}
-                      {count > 0 && (
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold tabular-nums">
-                          Đã chọn ×{count}
+                  <div className="flex items-center gap-3 min-w-0">
+                    {ex.guideImage && (
+                      <img
+                        src={ex.guideImage}
+                        alt={ex.name}
+                        loading="lazy"
+                        className="w-14 h-14 rounded-xl object-cover border border-slate-800 bg-[#0E121B] shrink-0"
+                      />
+                    )}
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-sm font-bold text-white leading-snug">
+                          {ex.name}
                         </span>
+                        {ex.images && ex.images.length > 0 && (
+                          <ImageIcon className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                        )}
+                        {count > 0 && (
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold tabular-nums">
+                            Đã chọn ×{count}
+                          </span>
+                        )}
+                      </div>
+                      {ex.primaryMuscles && ex.primaryMuscles.length > 0 && (
+                        <div className="flex flex-wrap gap-1">
+                          {ex.primaryMuscles.map((m) => (
+                            <span
+                              key={m}
+                              className="px-1.5 py-0.5 rounded-md bg-lime-400/10 border border-lime-400/25 text-lime-300 text-[10px] font-semibold leading-tight"
+                            >
+                              {m}
+                            </span>
+                          ))}
+                        </div>
                       )}
-                    </div>
-                    <div className="text-xs text-slate-400">
-                      <span className="text-slate-300 font-medium">{ex.muscleGroup}</span>
-                      {' • '}
-                      <span className="tabular-nums">
-                        {ex.sets} × {ex.targetReps}
-                      </span>
-                      {ex.defaultNote ? ` • ${ex.defaultNote}` : ''}
+                      <div className="text-xs text-slate-400">
+                        <span className="text-slate-300 font-medium">{ex.muscleGroup}</span>
+                        {' • '}
+                        <span className="tabular-nums">
+                          {ex.sets} × {ex.targetReps}
+                        </span>
+                        {ex.defaultNote ? ` • ${ex.defaultNote}` : ''}
+                      </div>
                     </div>
                   </div>
 

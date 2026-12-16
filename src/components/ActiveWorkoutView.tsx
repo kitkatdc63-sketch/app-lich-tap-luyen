@@ -602,7 +602,9 @@ export function ActiveWorkoutView({
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
-                      {(tplEx?.personalNotes ||
+                      {(tplEx?.guideImage ||
+                        (tplEx?.primaryMuscles && tplEx.primaryMuscles.length > 0) ||
+                        tplEx?.personalNotes ||
                         (tplEx?.images && tplEx.images.length > 0)) && (
                         <button
                           type="button"
@@ -620,7 +622,8 @@ export function ActiveWorkoutView({
                         >
                           <Info className="w-3.5 h-3.5" />
                           <span>Kỹ thuật</span>
-                          {tplEx?.images && tplEx.images.length > 0 && (
+                          {(tplEx?.guideImage ||
+                            (tplEx?.images && tplEx.images.length > 0)) && (
                             <ImageIcon className="w-3.5 h-3.5 text-amber-400" />
                           )}
                           {guideOpen ? (
@@ -643,9 +646,46 @@ export function ActiveWorkoutView({
                     </div>
                   </div>
 
-                  {/* Expanded Personal Technique Notes + Images from Excel */}
+                  {/* Expanded Anatomy, Personal Technique Notes + Images */}
                   {guideOpen && tplEx && (
-                    <div className="rounded-xl border border-slate-700/70 bg-[#171C29] p-3 space-y-2.5 text-xs sm:text-sm text-slate-200">
+                    <div className="rounded-xl border border-slate-700/70 bg-[#171C29] p-3.5 space-y-3 text-xs sm:text-sm text-slate-200">
+                      {/* Primary & Secondary Muscles */}
+                      {((tplEx.primaryMuscles && tplEx.primaryMuscles.length > 0) ||
+                        (tplEx.secondaryMuscles && tplEx.secondaryMuscles.length > 0)) && (
+                        <div className="space-y-2">
+                          {tplEx.primaryMuscles && tplEx.primaryMuscles.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="text-[11px] font-bold uppercase tracking-wider text-lime-400 mr-1">
+                                Cơ chính:
+                              </span>
+                              {tplEx.primaryMuscles.map((m) => (
+                                <span
+                                  key={m}
+                                  className="px-2 py-0.5 rounded-lg bg-lime-400/15 border border-lime-400/35 text-lime-300 text-xs font-semibold"
+                                >
+                                  {m}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                          {tplEx.secondaryMuscles && tplEx.secondaryMuscles.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1">
+                                Cơ phụ:
+                              </span>
+                              {tplEx.secondaryMuscles.map((m) => (
+                                <span
+                                  key={m}
+                                  className="px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-xs"
+                                >
+                                  {m}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
                       {tplEx.personalNotes && (
                         <p className="leading-relaxed">
                           <span className="font-semibold text-lime-300">
@@ -654,20 +694,39 @@ export function ActiveWorkoutView({
                           {tplEx.personalNotes}
                         </p>
                       )}
-                      {tplEx.images && tplEx.images.length > 0 && (
+
+                      {(tplEx.guideImage || (tplEx.images && tplEx.images.length > 0)) && (
                         <div className="space-y-1.5">
                           <p className="text-xs font-medium text-slate-400">
-                            Ảnh minh họa tư thế (chạm để phóng to):
+                            Ảnh minh họa cách tập (chạm để phóng to):
                           </p>
-                          <div className="flex flex-wrap gap-2">
-                            {tplEx.images.map((imgSrc, idx) => (
+                          <div className="flex flex-wrap gap-2.5">
+                            {tplEx.guideImage && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setLightboxImg({
+                                    src: tplEx.guideImage!,
+                                    title: `${ex.name} — Minh họa cơ & tư thế`,
+                                  })
+                                }
+                                className="rounded-xl overflow-hidden border border-lime-400/40 hover:border-lime-300 transition-colors cursor-pointer bg-[#0E121B]"
+                              >
+                                <img
+                                  src={tplEx.guideImage}
+                                  alt={`${ex.name} minh họa giải phẫu`}
+                                  className="h-28 w-28 object-cover"
+                                />
+                              </button>
+                            )}
+                            {tplEx.images?.map((imgSrc, idx) => (
                               <button
                                 key={imgSrc}
                                 type="button"
                                 onClick={() =>
                                   setLightboxImg({
                                     src: imgSrc,
-                                    title: `${ex.name} — Minh họa ${idx + 1}`,
+                                    title: `${ex.name} — Ảnh tham khảo ${idx + 1}`,
                                   })
                                 }
                                 className="rounded-xl overflow-hidden border border-slate-700 hover:border-lime-400 transition-colors cursor-pointer bg-black/30"
@@ -675,7 +734,7 @@ export function ActiveWorkoutView({
                                 <img
                                   src={imgSrc}
                                   alt={`${ex.name} minh họa ${idx + 1}`}
-                                  className="h-24 w-auto object-cover"
+                                  className="h-28 w-auto object-cover"
                                 />
                               </button>
                             ))}

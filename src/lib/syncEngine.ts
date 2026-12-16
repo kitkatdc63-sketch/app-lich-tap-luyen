@@ -31,13 +31,38 @@ export function loadLocalState(): AppState {
         t.id.startsWith('11111111-1111-4111-8111-11111111110')
       );
 
+    const defaults = createDefaultTemplates();
+    const defaultByName = new Map(
+      defaults.flatMap((t) => t.exercises.map((ex) => [ex.name.trim().toLowerCase(), ex]))
+    );
+
+    const templatesToUse =
+      Array.isArray(parsed.templates) &&
+      parsed.templates.length > 0 &&
+      !hasLegacyDefaultTemplates
+        ? parsed.templates.map((tpl) => ({
+            ...tpl,
+            exercises: tpl.exercises.map((ex) => {
+              const ref = defaultByName.get(ex.name.trim().toLowerCase());
+              if (!ref) return ex;
+              return {
+                ...ex,
+                primaryMuscles:
+                  ex.primaryMuscles && ex.primaryMuscles.length > 0
+                    ? ex.primaryMuscles
+                    : ref.primaryMuscles,
+                secondaryMuscles:
+                  ex.secondaryMuscles && ex.secondaryMuscles.length > 0
+                    ? ex.secondaryMuscles
+                    : ref.secondaryMuscles,
+                guideImage: ex.guideImage || ref.guideImage,
+              };
+            }),
+          }))
+        : defaults;
+
     return {
-      templates:
-        Array.isArray(parsed.templates) &&
-        parsed.templates.length > 0 &&
-        !hasLegacyDefaultTemplates
-          ? parsed.templates
-          : createDefaultTemplates(),
+      templates: templatesToUse,
       sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
       metrics: Array.isArray(parsed.metrics) ? parsed.metrics : [],
       settings: parsed.settings

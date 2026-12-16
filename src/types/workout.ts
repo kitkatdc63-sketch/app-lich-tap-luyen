@@ -25,6 +25,9 @@ export interface ExerciseTemplate {
   id: string;
   name: string;
   muscleGroup: string;
+  primaryMuscles?: string[];
+  secondaryMuscles?: string[];
+  guideImage?: string;
   sets: number;
   targetReps: string;
   minReps: number | null;

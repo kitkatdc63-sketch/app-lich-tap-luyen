@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#A3E635" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0E121B" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="neon" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" fill="#0E121B"/>
+  <circle cx="256" cy="245" r="175" fill="url(#glow)"/>
+
+  <rect x="140" y="295" width="145" height="22" rx="8" fill="#1E293B" stroke="#334155" stroke-width="2"/>
+  <rect x="135" y="195" width="24" height="110" rx="8" fill="#263248" stroke="#475569" stroke-width="2"/>
+  <circle cx="178" cy="150" r="24" fill="#334155" stroke="#64748B" stroke-width="2"/>
+  <path d="M158 182 L205 186 L205 295 L162 295 Z" fill="#334155" stroke="#64748B" stroke-width="2"/>
+  <path d="M195 288 L295 288" stroke="#334155" stroke-width="30" stroke-linecap="round"/>
+  <path d="M295 288 L375 245" stroke="#475569" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="358" cy="262" r="15" fill="#64748B"/>
+  <path d="M205 270 C235 262 268 264 290 278 L286 294 C256 296 224 296 205 288 Z" fill="#A3E635" filter="url(#neon)"/>
+  <path d="M335 330 Q382 300 388 242" stroke="#A3E635" stroke-width="4" stroke-linecap="round"/>
+  <polygon points="389,232 379,248 396,249" fill="#A3E635"/>
+</svg>

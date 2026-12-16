@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#A3E635" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0E121B" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="neon" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" fill="#0E121B"/>
+  <circle cx="256" cy="245" r="175" fill="url(#glow)"/>
+
+  <rect x="236" y="110" width="40" height="290" rx="8" fill="#1E293B" stroke="#334155" stroke-width="3"/>
+  <rect x="190" y="340" width="132" height="22" rx="8" fill="#263248" stroke="#475569" stroke-width="2"/>
+  <path d="M130 130 L165 130 L165 250" stroke="#475569" stroke-width="10" stroke-linecap="round"/>
+  <path d="M382 130 L347 130 L347 250" stroke="#475569" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="256" cy="135" r="26" fill="#334155" stroke="#64748B" stroke-width="2"/>
+  <path d="M212 180 C212 165 300 165 300 180 L290 325 L222 325 Z" fill="#334155" stroke="#64748B" stroke-width="2"/>
+  <path d="M212 185 L165 225 L165 255" stroke="#475569" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M300 185 L347 225 L347 255" stroke="#475569" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M218 188 Q236 178 254 192 L254 228 Q230 232 218 214 Z" fill="#A3E635" filter="url(#neon)"/>
+  <path d="M294 188 Q276 178 258 192 L258 228 Q282 232 294 214 Z" fill="#A3E635" filter="url(#neon)"/>
+  <path d="M145 280 Q195 305 232 285" stroke="#A3E635" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M367 280 Q317 305 280 285" stroke="#A3E635" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <polygon points="235,283 222,276 225,293" fill="#A3E635"/>
+  <polygon points="277,283 290,276 287,293" fill="#A3E635"/>
+</svg>
