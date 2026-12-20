@@ -92,11 +92,12 @@ export function loadLocalState(): AppState {
   }
 }
 
-export function saveLocalState(state: AppState): void {
+export function saveLocalState(state: AppState): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
   } catch {
-    // Handle storage quota silently
+    return false;
   }
 }
 

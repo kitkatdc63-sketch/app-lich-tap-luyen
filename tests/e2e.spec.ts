@@ -1,0 +1,129 @@
+import { expect, test, type Page } from '@playwright/test';
+
+async function clickNavTab(page: Page, label: string, isMobile: boolean) {
+  if (isMobile) {
+    await page.locator('nav.md\\:hidden').getByRole('button', { name: label }).click();
+  } else {
+    await page.locator('header nav').getByRole('button', { name: label }).click();
+  }
+}
+
+test.describe('KTtrack E2E', () => {
+  test('clean load, no console errors, no horizontal overflow', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(msg.text());
+    });
+    page.on('pageerror', (err) => errors.push(err.message));
+
+    await page.goto('/');
+    await expect(page).toHaveTitle(/KTtrack/);
+    await expect(page.getByRole('heading', { name: /KTtrack/i })).toBeVisible();
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(overflow).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
+  test('multi-add duplicate exercise aggregates properly in Analytics', async ({
+    page,
+    viewport,
+  }) => {
+    const isMobile = (viewport?.width ?? 1280) < 768;
+    await page.goto('/');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+
+    // Open exercise picker and add Lat Pulldown twice
+    await page.getByRole('button', { name: 'Chọn bài tập hôm nay' }).first().click();
+    const dialog = page.locator('dialog[open]');
+    await expect(dialog).toBeVisible();
+
+    await dialog.getByPlaceholder(/Tìm bài tập/i).fill('Lat Pulldown');
+    const addBtn = dialog.getByRole('button', { name: /Thêm/i }).first();
+    await addBtn.click();
+    await addBtn.click();
+    await dialog.getByRole('button', { name: 'Đóng danh sách bài tập' }).click();
+
+    const cards = page.locator('section').filter({ hasText: 'Lat Pulldown' });
+    await expect(cards).toHaveCount(2);
+
+    // Fill set 1 of instance 1: 50kg x 10 and complete
+    const card1 = cards.nth(0);
+    await card1.getByPlaceholder('kg').first().fill('50');
+    await card1.getByPlaceholder('reps').first().fill('10');
+    await card1.getByRole('button', { name: 'Hoàn thành set' }).first().click();
+
+    // Fill set 1 of instance 2: 55kg x 8 and complete
+    const card2 = cards.nth(1);
+    await card2.getByPlaceholder('kg').first().fill('55');
+    await card2.getByPlaceholder('reps').first().fill('8');
+    await card2.getByRole('button', { name: 'Hoàn thành set' }).first().click();
+
+    // Save session
+    await page.getByRole('button', { name: /Lưu buổi/i }).click();
+    await expect(page.getByText(/Đã lưu buổi/i)).toBeVisible();
+
+    // Verify in History
+    await clickNavTab(page, 'Lịch sử', isMobile);
+    await expect(page.getByText('Lat Pulldown').first()).toBeVisible();
+
+    // Verify duplicate aggregation in Analytics
+    await clickNavTab(page, 'Biểu đồ', isMobile);
+    await page.locator('select').selectOption('Lat Pulldown');
+    await expect(page.getByText('55 kg').first()).toBeVisible();
+    await expect(page.getByText(/940/).first()).toBeVisible();
+  });
+
+  test('timestamp rest timer controls work cleanly', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: '60s', exact: true }).click();
+    await expect(page.getByText(/01:00|00:59/)).toBeVisible();
+
+    await page.getByRole('button', { name: '+15s' }).click();
+    await expect(page.getByText(/01:1[3-5]/)).toBeVisible();
+
+    await page.getByRole('button', { name: '-15s' }).click();
+    await expect(page.getByText(/01:00|00:5[89]/)).toBeVisible();
+
+    // Pause and resume timer
+    await page.getByRole('button', { name: 'Tạm dừng' }).click();
+    await expect(page.getByRole('button', { name: 'Tiếp tục' })).toBeVisible();
+    await page.getByRole('button', { name: 'Tiếp tục' }).click();
+
+    // Stop timer
+    await page.getByRole('button', { name: 'Dừng đồng hồ' }).click();
+    await expect(page.getByText('Nghỉ', { exact: true })).toBeVisible();
+  });
+
+  test('nutrition tab persists protein logs across reload', async ({
+    page,
+    viewport,
+  }) => {
+    const isMobile = (viewport?.width ?? 1280) < 768;
+    await page.goto('/');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+
+    await clickNavTab(page, 'Protein', isMobile);
+    await page.getByRole('button', { name: '+30g' }).click();
+    await expect(page.getByText('30g', { exact: true })).toBeVisible();
+
+    await page.reload();
+    await clickNavTab(page, 'Protein', isMobile);
+    await expect(page.getByText('30g', { exact: true })).toBeVisible();
+  });
+
+  test('settings modal opens and closes via Escape', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Cài đặt và đồng bộ' }).click();
+    const dialog = page.locator('dialog[open]');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText('Cài đặt & Đồng bộ Cloud')).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).not.toBeVisible();
+  });
+});

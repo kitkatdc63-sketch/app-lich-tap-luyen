@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import {
+  AlertTriangle,
   Beef,
   ClipboardList,
   Cloud,
@@ -9,6 +10,7 @@ import {
   History,
   Settings,
   TrendingUp,
+  X,
 } from 'lucide-react';
 import { ActiveWorkoutView } from './components/ActiveWorkoutView';
 import { AnalyticsView } from './components/AnalyticsView';
@@ -55,57 +57,96 @@ export function App() {
     'idle' | 'syncing' | 'synced' | 'error'
   >('idle');
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
+  const [storageWarning, setStorageWarning] = useState(false);
+
+  // Refs for serialized Cloud Sync Queue (no side effects inside setAppState)
+  const appStateRef = useRef<AppState>(appState);
+  const stateVersionRef = useRef(0);
+  const syncInFlightRef = useRef(false);
+  const syncQueuedRef = useRef(false);
+  const userRef = useRef<User | null>(user);
 
   // Rest Timer State
   const [timerRemaining, setTimerRemaining] = useState(0);
   const [timerTotal, setTimerTotal] = useState(0);
   const [timerRunning, setTimerRunning] = useState(false);
+  const timerEndTimeRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    appStateRef.current = appState;
+  }, [appState]);
+
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
 
   // Save to localStorage whenever appState changes
   useEffect(() => {
-    saveLocalState(appState);
+    const ok = saveLocalState(appState);
+    setStorageWarning(!ok);
   }, [appState]);
 
-  const runSync = useCallback(
-    async (targetUser: User | null, stateToSync: AppState) => {
-      if (!targetUser || !navigator.onLine) return;
-      setSyncStatus('syncing');
-      try {
-        const merged = await syncWithSupabase(targetUser.id, stateToSync);
+  const runSync = useCallback(async (targetUser: User | null) => {
+    if (!targetUser || !navigator.onLine) return;
+    if (syncInFlightRef.current) {
+      syncQueuedRef.current = true;
+      return;
+    }
+
+    syncInFlightRef.current = true;
+    setSyncStatus('syncing');
+    const snapshot = appStateRef.current;
+    const snapshotVersion = stateVersionRef.current;
+
+    try {
+      const merged = await syncWithSupabase(targetUser.id, snapshot);
+      if (stateVersionRef.current === snapshotVersion) {
+        appStateRef.current = merged;
         setAppState(merged);
-        setSyncStatus('synced');
-        setSyncMessage(
-          `Đồng bộ lúc ${new Date().toLocaleTimeString('vi-VN', {
-            hour: '2-digit',
-            minute: '2-digit',
-          })}`
-        );
-      } catch (err) {
-        setSyncStatus('error');
-        setSyncMessage(
-          err instanceof Error ? `Lỗi đồng bộ: ${err.message}` : 'Lỗi đồng bộ'
-        );
+      } else {
+        // Newer local edits/deletes arrived while sync was in flight; queue another pass
+        syncQueuedRef.current = true;
       }
-    },
-    []
-  );
+      setSyncStatus('synced');
+      setSyncMessage(
+        `Đồng bộ lúc ${new Date().toLocaleTimeString('vi-VN', {
+          hour: '2-digit',
+          minute: '2-digit',
+        })}`
+      );
+    } catch (err) {
+      setSyncStatus('error');
+      setSyncMessage(
+        err instanceof Error ? `Lỗi đồng bộ: ${err.message}` : 'Lỗi đồng bộ'
+      );
+    } finally {
+      syncInFlightRef.current = false;
+      if (syncQueuedRef.current && userRef.current && navigator.onLine) {
+        syncQueuedRef.current = false;
+        void runSync(userRef.current);
+      }
+    }
+  }, []);
 
   // Listen to Supabase Auth state
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => {
       const u = data.session?.user ?? null;
+      userRef.current = u;
       setUser(u);
       if (u) {
-        void runSync(u, loadLocalState());
+        void runSync(u);
       }
     });
 
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       const u = session?.user ?? null;
+      userRef.current = u;
       setUser(u);
       if (u) {
-        void runSync(u, loadLocalState());
+        void runSync(u);
       } else {
+        syncQueuedRef.current = false;
         setSyncStatus('idle');
         setSyncMessage(null);
       }
@@ -117,44 +158,87 @@ export function App() {
   // Auto-sync when coming back online
   useEffect(() => {
     const onOnline = () => {
-      if (user) void runSync(user, appState);
+      if (userRef.current) void runSync(userRef.current);
     };
     window.addEventListener('online', onOnline);
     return () => window.removeEventListener('online', onOnline);
-  }, [user, appState, runSync]);
+  }, [runSync]);
 
-  // Rest Timer Countdown Interval
+  // Timestamp-based Rest Timer Countdown (accurate across screen locks/tab switches)
   useEffect(() => {
     if (!timerRunning) return;
-    const id = window.setInterval(() => {
-      setTimerRemaining((prev) => {
-        if (prev <= 1) {
-          window.clearInterval(id);
-          setTimerRunning(false);
-          playTimerBeep();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
+
+    const syncRemaining = () => {
+      const endTime = timerEndTimeRef.current;
+      if (endTime === null) return;
+      const remaining = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+      if (remaining <= 0) {
+        timerEndTimeRef.current = null;
+        setTimerRunning(false);
+        setTimerRemaining(0);
+        playTimerBeep();
+      } else {
+        setTimerRemaining(remaining);
+      }
+    };
+
+    syncRemaining();
+    const id = window.setInterval(syncRemaining, 250);
+    document.addEventListener('visibilitychange', syncRemaining);
+
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', syncRemaining);
+    };
   }, [timerRunning]);
 
   const startTimer = (seconds: number) => {
+    timerEndTimeRef.current = Date.now() + seconds * 1000;
     setTimerTotal(seconds);
     setTimerRemaining(seconds);
     setTimerRunning(true);
   };
 
   const adjustTimer = (delta: number) => {
-    setTimerRemaining((prev) => {
-      const next = Math.max(0, prev + delta);
+    if (timerRunning && timerEndTimeRef.current !== null) {
+      timerEndTimeRef.current += delta * 1000;
+      const next = Math.max(
+        0,
+        Math.ceil((timerEndTimeRef.current - Date.now()) / 1000)
+      );
       if (next <= 0) {
+        timerEndTimeRef.current = null;
         setTimerRunning(false);
+        setTimerRemaining(0);
+      } else {
+        setTimerRemaining(next);
       }
-      return next;
-    });
+    } else {
+      setTimerRemaining((prev) => Math.max(0, prev + delta));
+    }
     setTimerTotal((prev) => Math.max(15, prev + delta));
+  };
+
+  const handleToggleTimerPause = () => {
+    if (timerRunning) {
+      const endTime = timerEndTimeRef.current;
+      const remaining =
+        endTime !== null
+          ? Math.max(0, Math.ceil((endTime - Date.now()) / 1000))
+          : timerRemaining;
+      timerEndTimeRef.current = null;
+      setTimerRemaining(remaining);
+      setTimerRunning(false);
+    } else if (timerRemaining > 0) {
+      timerEndTimeRef.current = Date.now() + timerRemaining * 1000;
+      setTimerRunning(true);
+    }
+  };
+
+  const handleStopTimer = () => {
+    timerEndTimeRef.current = null;
+    setTimerRunning(false);
+    setTimerRemaining(0);
   };
 
   const handleSetCompleted = () => {
@@ -166,10 +250,14 @@ export function App() {
   const updateStateAndSync = (updater: (prev: AppState) => AppState) => {
     setAppState((prev) => {
       const next = updater(prev);
-      if (user && navigator.onLine) {
-        void runSync(user, next);
-      }
+      appStateRef.current = next;
+      stateVersionRef.current += 1;
       return next;
+    });
+    queueMicrotask(() => {
+      if (userRef.current && navigator.onLine) {
+        void runSync(userRef.current);
+      }
     });
   };
 
@@ -294,6 +382,27 @@ export function App() {
 
       {/* Main Content */}
       <main className="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 pt-4">
+        {storageWarning && (
+          <div
+            role="alert"
+            className="mb-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 flex items-start justify-between gap-2 text-xs text-amber-200"
+          >
+            <div className="flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-300" />
+              <p>
+                Bộ nhớ trình duyệt đã đầy nên dữ liệu mới có thể chưa lưu được cục bộ. Hãy xuất file JSON dự phòng hoặc đăng nhập Cloud trong phần Cài đặt.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setStorageWarning(false)}
+              aria-label="Đóng cảnh báo bộ nhớ"
+              className="min-h-[32px] min-w-[32px] flex items-center justify-center rounded-lg hover:bg-amber-500/20 text-amber-300 cursor-pointer shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
         {activeTab === 'workout' && (
           <ActiveWorkoutView
             templates={appState.templates}
@@ -348,11 +457,8 @@ export function App() {
         autoStart={appState.settings.autoRestTimer}
         onStartPreset={startTimer}
         onAdjust={adjustTimer}
-        onTogglePause={() => setTimerRunning((r) => !r)}
-        onStop={() => {
-          setTimerRunning(false);
-          setTimerRemaining(0);
-        }}
+        onTogglePause={handleToggleTimerPause}
+        onStop={handleStopTimer}
         onToggleAutoStart={() =>
           handleUpdateSettings({ autoRestTimer: !appState.settings.autoRestTimer })
         }
@@ -388,7 +494,7 @@ export function App() {
         user={user}
         syncStatus={syncStatus}
         syncMessage={syncMessage}
-        onSyncNow={() => void runSync(user, appState)}
+        onSyncNow={() => void runSync(user)}
         appState={appState}
         onImportState={(imported) =>
           updateStateAndSync(() => ({

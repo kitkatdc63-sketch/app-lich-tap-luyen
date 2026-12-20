@@ -79,12 +79,14 @@ export function AnalyticsView({ templates, sessions }: AnalyticsViewProps) {
     const points: ChartPoint[] = [];
 
     for (const s of sorted) {
-      const match = s.exercises.find(
+      const matches = s.exercises.filter(
         (ex) => ex.name.trim().toLowerCase() === targetLower
       );
-      if (!match) continue;
+      if (matches.length === 0) continue;
 
-      const completed = match.sets.filter((st) => st.completed);
+      const completed = matches.flatMap((m) =>
+        m.sets.filter((st) => st.completed)
+      );
       if (completed.length === 0) continue;
 
       let maxWeight = 0;
@@ -104,6 +106,13 @@ export function AnalyticsView({ templates, sessions }: AnalyticsViewProps) {
         if (rm > best1RM) best1RM = rm;
       }
 
+      const lastFormTag =
+        [...matches].reverse().find((m) => m.formTag)?.formTag ?? null;
+      const combinedNote = matches
+        .map((m) => m.note.trim())
+        .filter(Boolean)
+        .join(' | ');
+
       points.push({
         dateISO: s.workoutDate,
         label: formatShortDate(s.workoutDate),
@@ -112,8 +121,8 @@ export function AnalyticsView({ templates, sessions }: AnalyticsViewProps) {
         totalReps,
         est1RM: best1RM,
         volume: Math.round(calculateExerciseVolume(completed) * 10) / 10,
-        formTag: match.formTag,
-        note: match.note,
+        formTag: lastFormTag,
+        note: combinedNote,
       });
     }
 
