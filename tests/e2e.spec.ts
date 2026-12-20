@@ -126,4 +126,35 @@ test.describe('KTtrack E2E', () => {
     await page.keyboard.press('Escape');
     await expect(dialog).not.toBeVisible();
   });
+
+  test('technique panel shows MuscleWiki PT cues, mistakes, image, and link', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+
+    await page.getByRole('button', { name: 'Chọn bài tập hôm nay' }).first().click();
+    const dialog = page.locator('dialog[open]');
+    await dialog.getByPlaceholder(/Tìm bài tập/i).fill('Romanian Deadlift');
+    await dialog.getByRole('button', { name: /Thêm/i }).first().click();
+    await dialog.getByRole('button', { name: 'Đóng danh sách bài tập' }).click();
+
+    await page.getByRole('button', { name: /Kỹ thuật/i }).first().click();
+    await expect(page.getByText('Các bước thực hiện')).toBeVisible();
+    await expect(page.getByText(/Nhịp thở & Tempo:/i)).toBeVisible();
+    await expect(page.getByText('Lỗi sai cần tránh')).toBeVisible();
+
+    const wikiLink = page.getByRole('link', {
+      name: /Xem video 2 góc độ trên MuscleWiki/i,
+    });
+    await expect(wikiLink).toBeVisible();
+    await expect(wikiLink).toHaveAttribute('href', /^https:\/\/musclewiki\.com\//);
+
+    const imgLoaded = await page
+      .locator('section img')
+      .first()
+      .evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0);
+    expect(imgLoaded).toBe(true);
+  });
 });

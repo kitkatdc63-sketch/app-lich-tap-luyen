@@ -28,6 +28,14 @@ export interface ExerciseTemplate {
   primaryMuscles?: string[];
   secondaryMuscles?: string[];
   guideImage?: string;
+  difficulty?: 'Cơ bản' | 'Trung bình' | 'Nâng cao';
+  mechanics?: 'Đa khớp' | 'Cô lập';
+  force?: 'Đẩy' | 'Kéo' | 'Tĩnh';
+  grip?: string;
+  steps?: string[];
+  breathingTempo?: string;
+  commonMistakes?: string[];
+  muscleWikiUrl?: string;
   sets: number;
   targetReps: string;
   minReps: number | null;

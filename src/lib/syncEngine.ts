@@ -56,7 +56,24 @@ export function loadLocalState(): AppState {
                       ex.secondaryMuscles && ex.secondaryMuscles.length > 0
                         ? ex.secondaryMuscles
                         : ref.secondaryMuscles,
-                    guideImage: ex.guideImage || ref.guideImage,
+                    guideImage:
+                      !ex.guideImage ||
+                      (ex.guideImage.endsWith('.svg') &&
+                        ref.guideImage?.endsWith('.webp'))
+                        ? ref.guideImage
+                        : ex.guideImage,
+                    difficulty: ex.difficulty || ref.difficulty,
+                    mechanics: ex.mechanics || ref.mechanics,
+                    force: ex.force || ref.force,
+                    grip: ex.grip || ref.grip,
+                    steps:
+                      ex.steps && ex.steps.length > 0 ? ex.steps : ref.steps,
+                    breathingTempo: ex.breathingTempo || ref.breathingTempo,
+                    commonMistakes:
+                      ex.commonMistakes && ex.commonMistakes.length > 0
+                        ? ex.commonMistakes
+                        : ref.commonMistakes,
+                    muscleWikiUrl: ex.muscleWikiUrl || ref.muscleWikiUrl,
                     personalNotes: ex.personalNotes ?? ref.personalNotes,
                     images:
                       ex.images && ex.images.length > 0 ? ex.images : ref.images,

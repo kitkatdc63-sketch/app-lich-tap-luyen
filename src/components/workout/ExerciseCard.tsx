@@ -1,11 +1,14 @@
 import {
+  AlertTriangle,
   ChevronDown,
   ChevronUp,
+  ExternalLink,
   History,
   Image as ImageIcon,
   Info,
   Plus,
   Sparkles,
+  Wind,
   X,
 } from 'lucide-react';
 import {
@@ -64,6 +67,14 @@ export function ExerciseCard({
   const hasGuideInfo = Boolean(
     tplEx?.guideImage ||
       (tplEx?.primaryMuscles && tplEx.primaryMuscles.length > 0) ||
+      tplEx?.difficulty ||
+      tplEx?.mechanics ||
+      tplEx?.force ||
+      tplEx?.grip ||
+      (tplEx?.steps && tplEx.steps.length > 0) ||
+      tplEx?.breathingTempo ||
+      (tplEx?.commonMistakes && tplEx.commonMistakes.length > 0) ||
+      tplEx?.muscleWikiUrl ||
       tplEx?.personalNotes ||
       (tplEx?.images && tplEx.images.length > 0)
   );
@@ -133,98 +144,196 @@ export function ExerciseCard({
         </div>
       </div>
 
-      {/* Expanded Anatomy, Personal Technique Notes + Images */}
+      {/* Expanded Anatomy, Personal Technique Notes, PT Guide + Images */}
       {guideOpen && tplEx && (
-        <div className="rounded-xl border border-slate-700/70 bg-[#171C29] p-3.5 space-y-3 text-xs sm:text-sm text-slate-200">
-          {((tplEx.primaryMuscles && tplEx.primaryMuscles.length > 0) ||
-            (tplEx.secondaryMuscles && tplEx.secondaryMuscles.length > 0)) && (
-            <div className="space-y-2">
-              {tplEx.primaryMuscles && tplEx.primaryMuscles.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-lime-400 mr-1">
-                    Cơ chính:
-                  </span>
-                  {tplEx.primaryMuscles.map((m) => (
-                    <span
-                      key={m}
-                      className="px-2 py-0.5 rounded-lg bg-lime-400/15 border border-lime-400/35 text-lime-300 text-xs font-semibold"
-                    >
-                      {m}
-                    </span>
-                  ))}
-                </div>
-              )}
-              {tplEx.secondaryMuscles && tplEx.secondaryMuscles.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1">
-                    Cơ phụ:
-                  </span>
-                  {tplEx.secondaryMuscles.map((m) => (
-                    <span
-                      key={m}
-                      className="px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-xs"
-                    >
-                      {m}
-                    </span>
-                  ))}
-                </div>
-              )}
+        <div className="rounded-xl border border-slate-700/70 bg-[#171C29] p-3.5 space-y-3.5 text-xs sm:text-sm text-slate-200">
+          {/* 1. Personal Notes from Excel (highest priority) */}
+          {tplEx.personalNotes && (
+            <div className="rounded-xl border border-lime-400/35 bg-lime-400/10 p-3 leading-relaxed">
+              <span className="font-bold text-lime-300">
+                Lưu ý cá nhân của bạn:{' '}
+              </span>
+              <span className="text-slate-100">{tplEx.personalNotes}</span>
             </div>
           )}
 
-          {tplEx.personalNotes && (
-            <p className="leading-relaxed">
-              <span className="font-semibold text-lime-300">
-                Lưu ý cá nhân:{' '}
-              </span>
-              {tplEx.personalNotes}
-            </p>
+          {/* 2. Primary/Secondary Muscles + 4 MuscleWiki-style Metadata Pills */}
+          <div className="space-y-2">
+            {((tplEx.primaryMuscles && tplEx.primaryMuscles.length > 0) ||
+              (tplEx.secondaryMuscles && tplEx.secondaryMuscles.length > 0)) && (
+              <div className="space-y-1.5">
+                {tplEx.primaryMuscles && tplEx.primaryMuscles.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-lime-400 mr-1">
+                      Cơ chính:
+                    </span>
+                    {tplEx.primaryMuscles.map((m) => (
+                      <span
+                        key={m}
+                        className="px-2 py-0.5 rounded-lg bg-lime-400/15 border border-lime-400/35 text-lime-300 text-xs font-semibold"
+                      >
+                        {m}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {tplEx.secondaryMuscles && tplEx.secondaryMuscles.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1">
+                      Cơ phụ:
+                    </span>
+                    {tplEx.secondaryMuscles.map((m) => (
+                      <span
+                        key={m}
+                        className="px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-xs"
+                      >
+                        {m}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {(tplEx.difficulty || tplEx.mechanics || tplEx.force || tplEx.grip) && (
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {tplEx.difficulty && (
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-[11px] text-slate-300">
+                    Độ khó:{' '}
+                    <strong className="text-white">{tplEx.difficulty}</strong>
+                  </span>
+                )}
+                {tplEx.mechanics && (
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-[11px] text-slate-300">
+                    Cơ chế:{' '}
+                    <strong className="text-white">{tplEx.mechanics}</strong>
+                  </span>
+                )}
+                {tplEx.force && (
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-[11px] text-slate-300">
+                    Lực: <strong className="text-white">{tplEx.force}</strong>
+                  </span>
+                )}
+                {tplEx.grip && (
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-[11px] text-slate-300">
+                    Kiểu cầm:{' '}
+                    <strong className="text-white">{tplEx.grip}</strong>
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* 3. Step-by-Step Execution Cues */}
+          {tplEx.steps && tplEx.steps.length > 0 && (
+            <div className="space-y-1.5">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Các bước thực hiện
+              </p>
+              <ol className="space-y-1.5">
+                {tplEx.steps.map((step, idx) => (
+                  <li
+                    key={idx}
+                    className="flex items-start gap-2 text-xs sm:text-sm leading-relaxed text-slate-200"
+                  >
+                    <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-lime-400/15 border border-lime-400/30 text-lime-300 text-[11px] font-bold shrink-0 mt-0.5 tabular-nums">
+                      {idx + 1}
+                    </span>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
           )}
 
-          {(tplEx.guideImage || (tplEx.images && tplEx.images.length > 0)) && (
-            <div className="space-y-1.5">
-              <p className="text-xs font-medium text-slate-400">
-                Ảnh minh họa cách tập (chạm để phóng to):
-              </p>
-              <div className="flex flex-wrap gap-2.5">
-                {tplEx.guideImage && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onOpenLightbox({
-                        src: tplEx.guideImage!,
-                        title: `${ex.name} — Minh họa cơ & tư thế`,
-                      })
-                    }
-                    className="rounded-xl overflow-hidden border border-lime-400/40 hover:border-lime-300 transition-colors cursor-pointer bg-[#0E121B]"
-                  >
-                    <img
-                      src={tplEx.guideImage}
-                      alt={`${ex.name} minh họa giải phẫu`}
-                      className="h-28 w-28 object-cover"
-                    />
-                  </button>
-                )}
-                {tplEx.images?.map((imgSrc, idx) => (
-                  <button
-                    key={imgSrc}
-                    type="button"
-                    onClick={() =>
-                      onOpenLightbox({
-                        src: imgSrc,
-                        title: `${ex.name} — Ảnh tham khảo ${idx + 1}`,
-                      })
-                    }
-                    className="rounded-xl overflow-hidden border border-slate-700 hover:border-lime-400 transition-colors cursor-pointer bg-black/30"
-                  >
-                    <img
-                      src={imgSrc}
-                      alt={`${ex.name} minh họa ${idx + 1}`}
-                      className="h-28 w-auto object-cover"
-                    />
-                  </button>
-                ))}
+          {/* 4. Breathing & Tempo + Common Mistakes */}
+          {tplEx.breathingTempo && (
+            <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-2 text-xs text-sky-200 flex items-start gap-2">
+              <Wind className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
+              <div>
+                <span className="font-bold text-sky-300">Nhịp thở & Tempo: </span>
+                <span>{tplEx.breathingTempo}</span>
               </div>
+            </div>
+          )}
+
+          {tplEx.commonMistakes && tplEx.commonMistakes.length > 0 && (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 space-y-1.5 text-xs text-amber-100">
+              <p className="font-bold text-amber-300 flex items-center gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span>Lỗi sai cần tránh</span>
+              </p>
+              <ul className="space-y-1 list-disc list-inside text-amber-100/90 leading-relaxed">
+                {tplEx.commonMistakes.map((mistake, idx) => (
+                  <li key={idx}>{mistake}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* 5. Posture Images & MuscleWiki Video Link */}
+          {(tplEx.guideImage ||
+            (tplEx.images && tplEx.images.length > 0) ||
+            tplEx.muscleWikiUrl) && (
+            <div className="space-y-2.5 pt-1 border-t border-slate-800/80">
+              {(tplEx.guideImage || (tplEx.images && tplEx.images.length > 0)) && (
+                <div className="space-y-1.5">
+                  <p className="text-xs font-medium text-slate-400">
+                    Ảnh minh họa cách tập (chạm để phóng to):
+                  </p>
+                  <div className="flex flex-wrap gap-2.5">
+                    {tplEx.guideImage && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onOpenLightbox({
+                            src: tplEx.guideImage!,
+                            title: `${ex.name} — Minh họa cơ & tư thế`,
+                          })
+                        }
+                        className="rounded-xl overflow-hidden border border-lime-400/40 hover:border-lime-300 transition-colors cursor-pointer bg-[#0E121B]"
+                      >
+                        <img
+                          src={tplEx.guideImage}
+                          alt={`${ex.name} minh họa giải phẫu`}
+                          className="h-28 w-28 object-cover"
+                        />
+                      </button>
+                    )}
+                    {tplEx.images?.map((imgSrc, idx) => (
+                      <button
+                        key={imgSrc}
+                        type="button"
+                        onClick={() =>
+                          onOpenLightbox({
+                            src: imgSrc,
+                            title: `${ex.name} — Ảnh tham khảo ${idx + 1}`,
+                          })
+                        }
+                        className="rounded-xl overflow-hidden border border-slate-700 hover:border-lime-400 transition-colors cursor-pointer bg-black/30"
+                      >
+                        <img
+                          src={imgSrc}
+                          alt={`${ex.name} minh họa ${idx + 1}`}
+                          className="h-28 w-auto object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {tplEx.muscleWikiUrl && (
+                <a
+                  href={tplEx.muscleWikiUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-lime-400/60 text-xs font-semibold text-lime-300 transition-colors"
+                >
+                  <ExternalLink className="w-4 h-4 shrink-0" />
+                  <span>Xem video 2 góc độ trên MuscleWiki</span>
+                </a>
+              )}
             </div>
           )}
         </div>
