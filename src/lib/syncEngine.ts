@@ -36,7 +36,11 @@ export function loadLocalState(): AppState {
       defaults.flatMap((t) => t.exercises.map((ex) => [ex.name.trim().toLowerCase(), ex]))
     );
 
-    const templatesToUse =
+    const deletedTplIds = new Set(
+      Array.isArray(parsed.deletedTemplateIds) ? parsed.deletedTemplateIds : []
+    );
+
+    let templatesToUse =
       Array.isArray(parsed.templates) &&
       parsed.templates.length > 0 &&
       !hasLegacyDefaultTemplates
@@ -105,6 +109,49 @@ export function loadLocalState(): AppState {
             };
           })
         : defaults;
+
+    // Auto-append newly introduced default exercises & Core template for existing users
+    if (
+      Array.isArray(parsed.templates) &&
+      parsed.templates.length > 0 &&
+      !hasLegacyDefaultTemplates
+    ) {
+      const additionsByTplId = new Map<string, string[]>([
+        ['22222222-2222-4222-8222-222222222202', ['ex-tbar-row-machine']],
+        [
+          '22222222-2222-4222-8222-222222222203',
+          ['ex-overhead-press-smith', 'ex-rear-delt-fly'],
+        ],
+      ]);
+      const defaultsByTplId = new Map(defaults.map((t) => [t.id, t]));
+      templatesToUse = templatesToUse.map((tpl) => {
+        const idsToAdd = additionsByTplId.get(tpl.id);
+        const defTpl = defaultsByTplId.get(tpl.id);
+        if (!idsToAdd || !defTpl) return tpl;
+        const existingNames = new Set(
+          tpl.exercises.map((e) => e.name.trim().toLowerCase())
+        );
+        const existingIds = new Set(tpl.exercises.map((e) => e.id));
+        const missing = defTpl.exercises.filter(
+          (e) =>
+            idsToAdd.includes(e.id) &&
+            !existingIds.has(e.id) &&
+            !existingNames.has(e.name.trim().toLowerCase())
+        );
+        return missing.length > 0
+          ? { ...tpl, exercises: [...tpl.exercises, ...missing] }
+          : tpl;
+      });
+      const coreTplId = '22222222-2222-4222-8222-222222222205';
+      const coreDefault = defaultsByTplId.get(coreTplId);
+      if (
+        coreDefault &&
+        !deletedTplIds.has(coreTplId) &&
+        !templatesToUse.some((t) => t.id === coreTplId)
+      ) {
+        templatesToUse = [...templatesToUse, coreDefault];
+      }
+    }
 
     return {
       templates: templatesToUse,

@@ -207,4 +207,36 @@ test.describe('KTtrack E2E', () => {
       dialog.getByRole('link', { name: /Xem video 2 góc độ trên MuscleWiki/i })
     ).toHaveAttribute('href', /^https:\/\/musclewiki\.com\/en-us\//);
   });
+
+  test('new exercises appear in picker with loaded guide images', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+
+    await page.getByRole('button', { name: 'Chọn bài tập hôm nay' }).first().click();
+    const dialog = page.locator('dialog[open]');
+
+    for (const name of [
+      'T-Bar Row Machine',
+      'Overhead Press (Smith Machine)',
+      'Rear Delt Fly',
+      'Cable Crunch',
+      'Chest Press (Selector Machine)',
+    ]) {
+      await dialog.getByPlaceholder(/Tìm bài tập/i).fill(name);
+      await expect(dialog.getByText(name, { exact: true }).first()).toBeVisible();
+      await expect
+        .poll(async () =>
+          dialog
+            .locator('img')
+            .first()
+            .evaluate(
+              (img: HTMLImageElement) => img.complete && img.naturalWidth > 0
+            )
+        )
+        .toBe(true);
+    }
+  });
 });
