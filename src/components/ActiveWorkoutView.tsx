@@ -239,6 +239,22 @@ export function ActiveWorkoutView({
     );
     if (!targetTpl) return;
     const current = loggedExercises[exIdx];
+    const hasEnteredData = Boolean(
+      current &&
+        (current.formTag ||
+          (current.note && current.note.trim().length > 0) ||
+          current.sets.some(
+            (s) => s.completed || Number(s.weight) > 0 || Number(s.reps) > 0
+          ))
+    );
+    if (
+      hasEnteredData &&
+      !window.confirm(
+        `Bài này đã có dữ liệu hiệp tập hoặc ghi chú. Đổi sang "${targetTpl.name}" sẽ đặt lại các hiệp đã nhập. Tiếp tục?`
+      )
+    ) {
+      return;
+    }
     const swapped = buildLoggedExerciseFromTemplate(targetTpl, sessions, workoutDate);
     // Preserve stable instanceId & expanded guide state on swap
     swapped.instanceId = current?.instanceId || swapped.instanceId;

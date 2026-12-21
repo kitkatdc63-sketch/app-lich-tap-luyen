@@ -58,56 +58,81 @@ export function loadLocalState(): AppState {
                 )
               : rawExercises;
             const wasDeduped = deduped.length !== rawExercises.length;
+            let wasMigrated = wasDeduped;
+            const migratedExercises = deduped.map((ex) => {
+              const ref = defaultByName.get(ex.name.trim().toLowerCase());
+              if (!ref) return ex;
+              const nextGuideImage =
+                !ex.guideImage ||
+                (ex.guideImage.endsWith('.svg') &&
+                  ref.guideImage?.endsWith('.webp'))
+                  ? ref.guideImage
+                  : ex.guideImage;
+              const nextMuscleWikiUrl = (
+                ex.muscleWikiUrl || ref.muscleWikiUrl
+              )?.replace(
+                'https://musclewiki.com/fr-fr/',
+                'https://musclewiki.com/en-us/'
+              );
+              const next: typeof ex = {
+                ...ex,
+                primaryMuscles:
+                  ex.primaryMuscles && ex.primaryMuscles.length > 0
+                    ? ex.primaryMuscles
+                    : ref.primaryMuscles,
+                secondaryMuscles:
+                  ex.secondaryMuscles && ex.secondaryMuscles.length > 0
+                    ? ex.secondaryMuscles
+                    : ref.secondaryMuscles,
+                guideImage: nextGuideImage,
+                difficulty: ex.difficulty || ref.difficulty,
+                mechanics: ex.mechanics || ref.mechanics,
+                force: ex.force || ref.force,
+                grip: ex.grip || ref.grip,
+                steps: ex.steps && ex.steps.length > 0 ? ex.steps : ref.steps,
+                breathingTempo: ex.breathingTempo || ref.breathingTempo,
+                commonMistakes:
+                  ex.commonMistakes && ex.commonMistakes.length > 0
+                    ? ex.commonMistakes
+                    : ref.commonMistakes,
+                muscleWikiUrl: nextMuscleWikiUrl,
+                setupBadges:
+                  ex.setupBadges && ex.setupBadges.length > 0
+                    ? ex.setupBadges
+                    : ref.setupBadges,
+                variants:
+                  ex.variants && ex.variants.length > 0
+                    ? ex.variants
+                    : ref.variants,
+                personalNotes: ex.personalNotes ?? ref.personalNotes,
+                images:
+                  ex.images && ex.images.length > 0 ? ex.images : ref.images,
+              };
+              if (
+                next.primaryMuscles !== ex.primaryMuscles ||
+                next.secondaryMuscles !== ex.secondaryMuscles ||
+                next.guideImage !== ex.guideImage ||
+                next.difficulty !== ex.difficulty ||
+                next.mechanics !== ex.mechanics ||
+                next.force !== ex.force ||
+                next.grip !== ex.grip ||
+                next.steps !== ex.steps ||
+                next.breathingTempo !== ex.breathingTempo ||
+                next.commonMistakes !== ex.commonMistakes ||
+                next.muscleWikiUrl !== ex.muscleWikiUrl ||
+                next.setupBadges !== ex.setupBadges ||
+                next.variants !== ex.variants ||
+                next.personalNotes !== ex.personalNotes ||
+                next.images !== ex.images
+              ) {
+                wasMigrated = true;
+              }
+              return next;
+            });
             return {
               ...tpl,
-              updatedAt: wasDeduped ? new Date().toISOString() : tpl.updatedAt,
-              exercises: deduped.map((ex) => {
-                  const ref = defaultByName.get(ex.name.trim().toLowerCase());
-                  if (!ref) return ex;
-                  return {
-                    ...ex,
-                    primaryMuscles:
-                      ex.primaryMuscles && ex.primaryMuscles.length > 0
-                        ? ex.primaryMuscles
-                        : ref.primaryMuscles,
-                    secondaryMuscles:
-                      ex.secondaryMuscles && ex.secondaryMuscles.length > 0
-                        ? ex.secondaryMuscles
-                        : ref.secondaryMuscles,
-                    guideImage:
-                      !ex.guideImage ||
-                      (ex.guideImage.endsWith('.svg') &&
-                        ref.guideImage?.endsWith('.webp'))
-                        ? ref.guideImage
-                        : ex.guideImage,
-                    difficulty: ex.difficulty || ref.difficulty,
-                    mechanics: ex.mechanics || ref.mechanics,
-                    force: ex.force || ref.force,
-                    grip: ex.grip || ref.grip,
-                    steps:
-                      ex.steps && ex.steps.length > 0 ? ex.steps : ref.steps,
-                    breathingTempo: ex.breathingTempo || ref.breathingTempo,
-                    commonMistakes:
-                      ex.commonMistakes && ex.commonMistakes.length > 0
-                        ? ex.commonMistakes
-                        : ref.commonMistakes,
-                    muscleWikiUrl: (ex.muscleWikiUrl || ref.muscleWikiUrl)?.replace(
-                      'https://musclewiki.com/fr-fr/',
-                      'https://musclewiki.com/en-us/'
-                    ),
-                    setupBadges:
-                      ex.setupBadges && ex.setupBadges.length > 0
-                        ? ex.setupBadges
-                        : ref.setupBadges,
-                    variants:
-                      ex.variants && ex.variants.length > 0
-                        ? ex.variants
-                        : ref.variants,
-                    personalNotes: ex.personalNotes ?? ref.personalNotes,
-                    images:
-                      ex.images && ex.images.length > 0 ? ex.images : ref.images,
-                  };
-                }),
+              updatedAt: wasMigrated ? new Date().toISOString() : tpl.updatedAt,
+              exercises: migratedExercises,
             };
           })
         : defaults;
