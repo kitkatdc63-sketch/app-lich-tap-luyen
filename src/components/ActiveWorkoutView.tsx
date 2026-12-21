@@ -72,6 +72,7 @@ function buildLoggedExerciseFromTemplate(
   }));
 
   return {
+    instanceId: generateUuid(),
     exerciseTemplateId: ex.id,
     name: ex.name,
     muscleGroup: ex.muscleGroup,
@@ -194,25 +195,60 @@ export function ActiveWorkoutView({
     [loggedExercises]
   );
 
+  const restoreDraftState = () => {
+    const draft = loadDraft();
+    setSelectedTemplateId(draft?.templateId || '');
+    setSessionName(draft?.sessionName || 'Buổi tập hôm nay');
+    setIsCustomName(Boolean(draft?.isCustomName));
+    setWorkoutDate(draft?.workoutDate || getTodayISO());
+    setLoggedExercises(draft?.loggedExercises || []);
+    setSessionNotes(draft?.sessionNotes || '');
+    setShowTemplatesDrawer(false);
+  };
+
   const handleAddExercise = (exTpl: ExerciseTemplate) => {
     const newLogged = buildLoggedExerciseFromTemplate(exTpl, sessions, workoutDate);
-    setLoggedExercises((prev) => {
-      const next = [...prev, newLogged];
-      if (!isCustomName) {
-        setSessionName(deriveSessionName(next));
-      }
-      return next;
-    });
+    const next = [...loggedExercises, newLogged];
+    setLoggedExercises(next);
+    if (!isCustomName) {
+      setSessionName(deriveSessionName(next));
+    }
   };
 
   const handleRemoveExercise = (exIdx: number) => {
-    setLoggedExercises((prev) => {
-      const next = prev.filter((_, idx) => idx !== exIdx);
-      if (!isCustomName) {
-        setSessionName(deriveSessionName(next));
-      }
-      return next;
-    });
+    const target = loggedExercises[exIdx];
+    const next = loggedExercises.filter((_, idx) => idx !== exIdx);
+    setLoggedExercises(next);
+    if (target) {
+      const removedKey = target.instanceId || target.sets[0]?.id || target.exerciseTemplateId;
+      setExpandedGuides((prev) => {
+        if (!prev[removedKey]) return prev;
+        const copy = { ...prev };
+        delete copy[removedKey];
+        return copy;
+      });
+    }
+    if (!isCustomName) {
+      setSessionName(deriveSessionName(next));
+    }
+  };
+
+  const handleSwapVariant = (exIdx: number, variantName: string) => {
+    const targetTpl = exerciseCatalog.find(
+      (item) => item.name.trim().toLowerCase() === variantName.trim().toLowerCase()
+    );
+    if (!targetTpl) return;
+    const current = loggedExercises[exIdx];
+    const swapped = buildLoggedExerciseFromTemplate(targetTpl, sessions, workoutDate);
+    // Preserve stable instanceId & expanded guide state on swap
+    swapped.instanceId = current?.instanceId || swapped.instanceId;
+    const next = loggedExercises.map((item, idx) =>
+      idx === exIdx ? swapped : item
+    );
+    setLoggedExercises(next);
+    if (!isCustomName) {
+      setSessionName(deriveSessionName(next));
+    }
   };
 
   const handleLoadTemplate = (tpl: WorkoutTemplate) => {
@@ -231,6 +267,8 @@ export function ActiveWorkoutView({
   const handleClearWorkout = () => {
     if (editingSession) {
       onCancelEdit();
+      restoreDraftState();
+      return;
     }
     setSelectedTemplateId('');
     setSessionName('Buổi tập hôm nay');
@@ -247,22 +285,27 @@ export function ActiveWorkoutView({
     patch: Partial<WorkoutSet>,
     triggerTimerIfCompleted = false
   ) => {
+    const existingSet = loggedExercises[exIdx]?.sets.find((s) => s.id === setId);
+    const shouldTriggerTimer = Boolean(
+      triggerTimerIfCompleted &&
+        existingSet &&
+        !existingSet.completed &&
+        patch.completed
+    );
+
     setLoggedExercises((prev) =>
       prev.map((ex, i) => {
         if (i !== exIdx) return ex;
         return {
           ...ex,
-          sets: ex.sets.map((s) => {
-            if (s.id !== setId) return s;
-            const next = { ...s, ...patch };
-            if (triggerTimerIfCompleted && !s.completed && next.completed) {
-              onSetCompleted();
-            }
-            return next;
-          }),
+          sets: ex.sets.map((s) => (s.id === setId ? { ...s, ...patch } : s)),
         };
       })
     );
+
+    if (shouldTriggerTimer) {
+      onSetCompleted();
+    }
   };
 
   const addSet = (exIdx: number, type: SetType = 'working') => {
@@ -332,6 +375,7 @@ export function ActiveWorkoutView({
 
     if (editingSession) {
       onCancelEdit();
+      restoreDraftState();
     } else {
       handleClearWorkout();
     }
@@ -531,7 +575,8 @@ export function ActiveWorkoutView({
                     editingSession?.id
                   )
                 : null;
-              const guideKey = `${ex.exerciseTemplateId}-${exIdx}`;
+              const guideKey =
+                ex.instanceId || ex.sets[0]?.id || `${ex.exerciseTemplateId}-${exIdx}`;
               const guideOpen = Boolean(expandedGuides[guideKey]);
 
               return (
@@ -550,6 +595,9 @@ export function ActiveWorkoutView({
                     }))
                   }
                   onRemoveExercise={() => handleRemoveExercise(exIdx)}
+                  onSwapVariant={(variantName) =>
+                    handleSwapVariant(exIdx, variantName)
+                  }
                   onUpdateSet={(setId, patch, triggerTimer) =>
                     updateSet(exIdx, setId, patch, triggerTimer)
                   }

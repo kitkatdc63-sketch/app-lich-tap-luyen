@@ -195,6 +195,36 @@ export function HistoryView({
               );
             })}
           </div>
+
+          {selectedSession &&
+            (sessionsByDate.get(selectedSession.workoutDate)?.length ?? 0) > 1 && (
+              <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
+                <p className="text-[11px] font-medium text-slate-400">
+                  Có {sessionsByDate.get(selectedSession.workoutDate)!.length} buổi tập trong ngày này:
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {sessionsByDate
+                    .get(selectedSession.workoutDate)!
+                    .map((ses, i) => {
+                      const active = selectedSession.id === ses.id;
+                      return (
+                        <button
+                          key={ses.id}
+                          type="button"
+                          onClick={() => setSelectedId(ses.id)}
+                          className={`min-h-[36px] px-3 rounded-lg border text-xs font-semibold cursor-pointer ${
+                            active
+                              ? 'bg-lime-400 text-slate-950 border-lime-300'
+                              : 'bg-[#0D111A] border-slate-700 text-slate-300 hover:text-white'
+                          }`}
+                        >
+                          Buổi {i + 1}: {ses.templateName}
+                        </button>
+                      );
+                    })}
+                </div>
+              </div>
+            )}
         </div>
       )}
 

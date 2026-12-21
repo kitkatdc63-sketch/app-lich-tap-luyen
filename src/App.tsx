@@ -65,6 +65,7 @@ export function App() {
   const syncInFlightRef = useRef(false);
   const syncQueuedRef = useRef(false);
   const userRef = useRef<User | null>(user);
+  const lastInitialSyncUserIdRef = useRef<string | null>(null);
 
   // Rest Timer State
   const [timerRemaining, setTimerRemaining] = useState(0);
@@ -134,7 +135,8 @@ export function App() {
       const u = data.session?.user ?? null;
       userRef.current = u;
       setUser(u);
-      if (u) {
+      if (u && lastInitialSyncUserIdRef.current !== u.id) {
+        lastInitialSyncUserIdRef.current = u.id;
         void runSync(u);
       }
     });
@@ -144,8 +146,12 @@ export function App() {
       userRef.current = u;
       setUser(u);
       if (u) {
-        void runSync(u);
+        if (lastInitialSyncUserIdRef.current !== u.id) {
+          lastInitialSyncUserIdRef.current = u.id;
+          void runSync(u);
+        }
       } else {
+        lastInitialSyncUserIdRef.current = null;
         syncQueuedRef.current = false;
         setSyncStatus('idle');
         setSyncMessage(null);
@@ -504,10 +510,20 @@ export function App() {
           }))
         }
         onResetTemplates={() =>
-          updateStateAndSync((prev) => ({
-            ...prev,
-            templates: createDefaultTemplates(),
-          }))
+          updateStateAndSync((prev) => {
+            const defaults = createDefaultTemplates();
+            const defaultIds = new Set(defaults.map((t) => t.id));
+            const removedIds = prev.templates
+              .map((t) => t.id)
+              .filter((id) => !defaultIds.has(id));
+            return {
+              ...prev,
+              templates: defaults,
+              deletedTemplateIds: Array.from(
+                new Set([...prev.deletedTemplateIds, ...removedIds])
+              ),
+            };
+          })
         }
       />
     </div>

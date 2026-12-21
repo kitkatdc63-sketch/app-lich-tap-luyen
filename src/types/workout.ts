@@ -36,6 +36,8 @@ export interface ExerciseTemplate {
   breathingTempo?: string;
   commonMistakes?: string[];
   muscleWikiUrl?: string;
+  setupBadges?: string[];
+  variants?: string[];
   sets: number;
   targetReps: string;
   minReps: number | null;
@@ -55,6 +57,7 @@ export interface WorkoutTemplate {
 }
 
 export interface LoggedExercise {
+  instanceId?: string;
   exerciseTemplateId: string;
   name: string;
   muscleGroup: string;

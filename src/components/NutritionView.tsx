@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   CartesianGrid,
   Line,
@@ -45,6 +45,14 @@ export function NutritionView({
   const [weightInput, setWeightInput] = useState<string>(
     currentMetric.bodyWeightKg !== null ? String(currentMetric.bodyWeightKg) : ''
   );
+
+  useEffect(() => {
+    setWeightInput(
+      currentMetric.bodyWeightKg !== null
+        ? String(currentMetric.bodyWeightKg)
+        : String(settings.bodyWeightKg)
+    );
+  }, [dateISO, currentMetric.bodyWeightKg, settings.bodyWeightKg]);
 
   // Sync weightInput when switching dates
   const handleDateChange = (nextDate: string) => {
@@ -234,7 +242,7 @@ export function NutritionView({
           <div>
             <h3 className="text-sm font-bold text-white">Cân nặng cơ thể</h3>
             <p className="text-xs text-slate-400">
-              Cập nhật cân nặng sẽ tự tính lại mục tiêu Protein (2.4–3.0g/kg)
+              Cập nhật cân nặng sẽ tự tính lại mục tiêu Protein ({settings.proteinRatioMin.toFixed(1)}–{settings.proteinRatioMax.toFixed(1)}g/kg)
             </p>
           </div>
         </div>

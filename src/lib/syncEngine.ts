@@ -73,7 +73,18 @@ export function loadLocalState(): AppState {
                       ex.commonMistakes && ex.commonMistakes.length > 0
                         ? ex.commonMistakes
                         : ref.commonMistakes,
-                    muscleWikiUrl: ex.muscleWikiUrl || ref.muscleWikiUrl,
+                    muscleWikiUrl: (ex.muscleWikiUrl || ref.muscleWikiUrl)?.replace(
+                      'https://musclewiki.com/fr-fr/',
+                      'https://musclewiki.com/en-us/'
+                    ),
+                    setupBadges:
+                      ex.setupBadges && ex.setupBadges.length > 0
+                        ? ex.setupBadges
+                        : ref.setupBadges,
+                    variants:
+                      ex.variants && ex.variants.length > 0
+                        ? ex.variants
+                        : ref.variants,
                     personalNotes: ex.personalNotes ?? ref.personalNotes,
                     images:
                       ex.images && ex.images.length > 0 ? ex.images : ref.images,

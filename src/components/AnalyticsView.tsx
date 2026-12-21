@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   CartesianGrid,
   Line,
@@ -31,6 +31,7 @@ interface AnalyticsViewProps {
 type TimeRange = '1m' | '3m' | '6m' | 'all';
 
 interface ChartPoint {
+  sessionId: string;
   dateISO: string;
   label: string;
   maxWeight: number;
@@ -60,6 +61,12 @@ export function AnalyticsView({ templates, sessions }: AnalyticsViewProps) {
   const [range, setRange] = useState<TimeRange>('3m');
   const [repsMode, setRepsMode] = useState<'heaviest' | 'total'>('heaviest');
 
+  useEffect(() => {
+    if (exerciseNames.length > 0 && !exerciseNames.includes(selectedExercise)) {
+      setSelectedExercise(exerciseNames[0]);
+    }
+  }, [exerciseNames, selectedExercise]);
+
   const dataPoints = useMemo<ChartPoint[]>(() => {
     if (!selectedExercise) return [];
     const targetLower = selectedExercise.trim().toLowerCase();
@@ -69,8 +76,11 @@ export function AnalyticsView({ templates, sessions }: AnalyticsViewProps) {
     if (range === '1m') cutoff.setMonth(cutoff.getMonth() - 1);
     else if (range === '3m') cutoff.setMonth(cutoff.getMonth() - 3);
     else if (range === '6m') cutoff.setMonth(cutoff.getMonth() - 6);
+    const pad = (n: number) => String(n).padStart(2, '0');
     const cutoffISO =
-      range === 'all' ? '0000-00-00' : cutoff.toISOString().slice(0, 10);
+      range === 'all'
+        ? '0000-00-00'
+        : `${cutoff.getFullYear()}-${pad(cutoff.getMonth() + 1)}-${pad(cutoff.getDate())}`;
 
     const sorted = [...sessions]
       .filter((s) => s.workoutDate >= cutoffISO)
@@ -114,6 +124,7 @@ export function AnalyticsView({ templates, sessions }: AnalyticsViewProps) {
         .join(' | ');
 
       points.push({
+        sessionId: s.id,
         dateISO: s.workoutDate,
         label: formatShortDate(s.workoutDate),
         maxWeight,
@@ -341,7 +352,7 @@ export function AnalyticsView({ templates, sessions }: AnalyticsViewProps) {
                         : '#94a3b8';
                       return (
                         <circle
-                          key={`dot-${payload.dateISO}`}
+                          key={`dot-${payload.sessionId}-${payload.dateISO}`}
                           cx={cx}
                           cy={cy}
                           r={6}
@@ -392,7 +403,7 @@ export function AnalyticsView({ templates, sessions }: AnalyticsViewProps) {
               const meta = pt.formTag ? FORM_TAGS[pt.formTag] : null;
               return (
                 <div
-                  key={pt.dateISO}
+                  key={`${pt.sessionId}-${pt.dateISO}`}
                   className="rounded-xl border border-slate-800 bg-[#0D111A] p-3 flex flex-wrap items-center justify-between gap-2 text-xs"
                 >
                   <div className="space-y-0.5">

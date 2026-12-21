@@ -1,5 +1,6 @@
 import {
   AlertTriangle,
+  ArrowLeftRight,
   ChevronDown,
   ChevronUp,
   ExternalLink,
@@ -36,6 +37,7 @@ interface ExerciseCardProps {
   guideOpen: boolean;
   onToggleGuide: () => void;
   onRemoveExercise: () => void;
+  onSwapVariant?: (variantName: string) => void;
   onUpdateSet: (
     setId: string,
     patch: Partial<WorkoutSet>,
@@ -57,6 +59,7 @@ export function ExerciseCard({
   guideOpen,
   onToggleGuide,
   onRemoveExercise,
+  onSwapVariant,
   onUpdateSet,
   onAddSet,
   onRemoveSet,
@@ -92,7 +95,7 @@ export function ExerciseCard({
               {ex.name}
             </h3>
           </div>
-          <div className="flex flex-wrap items-center gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
             <span className="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-medium">
               {ex.muscleGroup}
             </span>
@@ -101,10 +104,34 @@ export function ExerciseCard({
                 Mục tiêu: {tplEx.sets} × {tplEx.targetReps}
               </span>
             )}
-            {tplEx?.defaultNote && (
-              <span className="text-slate-400">• {tplEx.defaultNote}</span>
-            )}
+            {tplEx?.setupBadges?.map((badge) => (
+              <span
+                key={badge}
+                className="px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] font-semibold"
+              >
+                {badge}
+              </span>
+            ))}
           </div>
+
+          {tplEx?.variants && tplEx.variants.length > 0 && onSwapVariant && (
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              <span className="text-[11px] text-slate-400 flex items-center gap-1">
+                <ArrowLeftRight className="w-3 h-3 text-sky-400" />
+                <span>Đổi máy:</span>
+              </span>
+              {tplEx.variants.map((variantName) => (
+                <button
+                  key={variantName}
+                  type="button"
+                  onClick={() => onSwapVariant(variantName)}
+                  className="min-h-[32px] px-2.5 py-0.5 rounded-lg bg-[#1A2030] hover:bg-sky-500/20 border border-slate-700 hover:border-sky-400/50 text-[11px] font-semibold text-sky-300 cursor-pointer transition-colors"
+                >
+                  {variantName}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">

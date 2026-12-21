@@ -55,6 +55,7 @@ export function SettingsModal({
     if (open && !dialog.open) {
       dialog.showModal();
     } else if (!open && dialog.open) {
+      setAuthMsg(null);
       dialog.close();
     }
   }, [open]);
@@ -99,7 +100,7 @@ export function SettingsModal({
     a.href = url;
     a.download = `kttrack-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -111,6 +112,25 @@ export function SettingsModal({
         const parsed = JSON.parse(String(reader.result)) as Partial<AppState>;
         if (!Array.isArray(parsed.templates) || !Array.isArray(parsed.sessions)) {
           throw new Error('File JSON không đúng định dạng KTtrack.');
+        }
+        const validTemplates = parsed.templates.every(
+          (t) =>
+            t &&
+            typeof t === 'object' &&
+            typeof t.id === 'string' &&
+            typeof t.name === 'string' &&
+            Array.isArray(t.exercises)
+        );
+        const validSessions = parsed.sessions.every(
+          (s) =>
+            s &&
+            typeof s === 'object' &&
+            typeof s.id === 'string' &&
+            typeof s.templateName === 'string' &&
+            Array.isArray(s.exercises)
+        );
+        if (!validTemplates || !validSessions) {
+          throw new Error('Dữ liệu templates hoặc sessions trong file JSON bị lỗi cấu trúc.');
         }
         const normalized: AppState = {
           templates: parsed.templates,

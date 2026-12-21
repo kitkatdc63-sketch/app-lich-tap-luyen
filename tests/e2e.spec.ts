@@ -149,12 +149,36 @@ test.describe('KTtrack E2E', () => {
       name: /Xem video 2 góc độ trên MuscleWiki/i,
     });
     await expect(wikiLink).toBeVisible();
-    await expect(wikiLink).toHaveAttribute('href', /^https:\/\/musclewiki\.com\//);
+    await expect(wikiLink).toHaveAttribute(
+      'href',
+      /^https:\/\/musclewiki\.com\/en-us\//
+    );
 
     const imgLoaded = await page
       .locator('section img')
       .first()
       .evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0);
     expect(imgLoaded).toBe(true);
+  });
+
+  test('setup badges and 1-tap variant swap work cleanly', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+
+    await page.getByRole('button', { name: 'Chọn bài tập hôm nay' }).first().click();
+    const dialog = page.locator('dialog[open]');
+    await dialog.getByPlaceholder(/Tìm bài tập/i).fill('Leg Press (tạ)');
+    await dialog.getByRole('button', { name: /Thêm/i }).first().click();
+    await dialog.getByRole('button', { name: 'Đóng danh sách bài tập' }).click();
+
+    await expect(page.getByText('Chân thấp', { exact: true })).toBeVisible();
+    await expect(page.getByText('Song song', { exact: true })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Leg Press (Selector Machine)' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Leg Press (Selector Machine)' })
+    ).toBeVisible();
+    await expect(page.getByText('Không khóa gối', { exact: true })).toBeVisible();
   });
 });
