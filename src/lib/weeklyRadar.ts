@@ -76,7 +76,7 @@ function diffDaysLocal(earlierISO: string, laterISO: string): number {
 function countEffectiveSets(sets: WorkoutSet[], isSavedSession: boolean): number {
   let count = 0;
   for (const s of sets) {
-    if (s.type === 'warmup') continue;
+    if (s.type !== 'working') continue;
     if (isSavedSession ? s.completed || parseNum(s.reps) > 0 : s.completed) {
       count += 1;
     }

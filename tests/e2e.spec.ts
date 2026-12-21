@@ -279,7 +279,7 @@ test.describe('KTtrack E2E', () => {
     await expect(page.getByPlaceholder('kg').first()).toHaveValue('25');
   });
 
-  test('weekly radar counts working and drop sets, exercises, and saved unchecked reps', async ({
+  test('weekly radar counts only working sets, exercises, and saved unchecked reps', async ({
     page,
   }) => {
     await page.goto('/');
@@ -312,8 +312,8 @@ test.describe('KTtrack E2E', () => {
     await page.getByPlaceholder('reps').nth(2).fill('10');
     await page.getByRole('button', { name: 'Hoàn thành set' }).nth(2).click();
 
-    // Live draft check: 1 buổi • 1 bài • 2 sets (excludes warmup, includes working + drop)
-    await expect(page.getByText('1 buổi • 1 bài • 2 sets')).toBeVisible();
+    // Live draft check: 1 buổi • 1 bài • 1 sets (only working sets; excludes warmup + drop)
+    await expect(page.getByText('1 buổi • 1 bài • 1 sets')).toBeVisible();
 
     // Add Set 4 with reps filled WITHOUT ticking checkmark, then save session
     await page.getByRole('button', { name: /Thêm Set chính/i }).first().click();
@@ -322,6 +322,6 @@ test.describe('KTtrack E2E', () => {
     await page.getByRole('button', { name: /Lưu buổi/i }).click();
 
     // Saved session check: unchecked working set with reps > 0 MUST now count (3 sets total)
-    await expect(page.getByText('1 buổi • 1 bài • 3 sets')).toBeVisible();
+    await expect(page.getByText('1 buổi • 1 bài • 2 sets')).toBeVisible();
   });
 });
