@@ -137,9 +137,19 @@ export function loadLocalState(): AppState {
               }
               return next;
             });
+            const needsChanSubtitleUpgrade =
+              tpl.id === '22222222-2222-4222-8222-222222222204' &&
+              tpl.subtitle === 'Đùi trước - Đùi sau - Cẳng chân';
+            const finalSubtitle = needsChanSubtitleUpgrade
+              ? 'Đùi trước - Đùi sau - Mông - Cẳng chân'
+              : tpl.subtitle;
             return {
               ...tpl,
-              updatedAt: wasMigrated ? new Date().toISOString() : tpl.updatedAt,
+              subtitle: finalSubtitle,
+              updatedAt:
+                wasMigrated || needsChanSubtitleUpgrade
+                  ? new Date().toISOString()
+                  : tpl.updatedAt,
               exercises: migratedExercises,
             };
           })
