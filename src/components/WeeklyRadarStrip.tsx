@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Activity, ChevronDown, ChevronUp } from 'lucide-react';
-import { getWeeklyMuscleRadar } from '../lib/weeklyRadar';
+import { formatShortDate } from '../lib/progression';
+import { getWeeklyRadarSummary } from '../lib/weeklyRadar';
 import type { LoggedExercise, WorkoutSession } from '../types/workout';
 
 interface WeeklyRadarStripProps {
@@ -29,9 +30,9 @@ export function WeeklyRadarStrip({
 }: WeeklyRadarStripProps) {
   const [expanded, setExpanded] = useState<boolean>(!hasSelectedExercises);
 
-  const items = useMemo(
+  const summary = useMemo(
     () =>
-      getWeeklyMuscleRadar(
+      getWeeklyRadarSummary(
         sessions,
         workoutDate,
         draftExercises,
@@ -40,10 +41,14 @@ export function WeeklyRadarStrip({
     [sessions, workoutDate, draftExercises, excludeSessionId]
   );
 
-  const totalWeeklySets = useMemo(
-    () => items.reduce((acc, item) => acc + item.weeklySets, 0),
-    [items]
-  );
+  const {
+    startISO,
+    endISO,
+    items,
+    totalWeeklySets,
+    totalWeeklyExercises,
+    totalWeeklySessions,
+  } = summary;
 
   return (
     <section className="rounded-2xl border border-slate-800/80 bg-[#121620] p-3.5 space-y-2.5">
@@ -53,12 +58,12 @@ export function WeeklyRadarStrip({
             <Activity className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <h2 className="text-xs sm:text-sm font-bold text-white truncate">
-                Radar tuần này (T2–CN)
+                Radar tuần này (T2 {formatShortDate(startISO)} – CN {formatShortDate(endISO)})
               </h2>
               <span className="px-2 py-0.5 rounded-full bg-slate-800 text-lime-300 text-[11px] font-bold tabular-nums shrink-0">
-                {totalWeeklySets} sets
+                {totalWeeklySessions} buổi • {totalWeeklyExercises} bài • {totalWeeklySets} sets
               </span>
             </div>
             <p className="text-[11px] text-slate-400 truncate">
@@ -133,6 +138,7 @@ export function WeeklyRadarStrip({
                 </div>
 
                 <p className="text-[10px] text-slate-400 truncate">
+                  {item.weeklyExercises > 0 ? `${item.weeklyExercises} bài • ` : ''}
                   {formatRecoveryLabel(item.daysSinceLast)}
                 </p>
               </button>

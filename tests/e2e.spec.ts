@@ -278,4 +278,50 @@ test.describe('KTtrack E2E', () => {
     await expect(page.getByText('Đang sửa buổi tập')).toBeVisible();
     await expect(page.getByPlaceholder('kg').first()).toHaveValue('25');
   });
+
+  test('weekly radar counts working and drop sets, exercises, and saved unchecked reps', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+
+    // Add Cable Crunch (default 3 working sets)
+    await page.getByRole('button', { name: 'Chọn bài tập hôm nay' }).first().click();
+    const dialog = page.locator('dialog[open]');
+    await dialog.getByPlaceholder(/Tìm bài tập/i).fill('Cable Crunch');
+    await dialog.getByRole('button', { name: /Thêm/i }).first().click();
+    await dialog.getByRole('button', { name: 'Đóng danh sách bài tập' }).click();
+
+    // Set 1: warmup completed -> MUST NOT count
+    const typeBtns = page.getByTitle(/Chạm để đổi loại Set/);
+    await typeBtns.nth(0).click();
+    await page.getByPlaceholder('kg').nth(0).fill('10');
+    await page.getByPlaceholder('reps').nth(0).fill('15');
+    await page.getByRole('button', { name: 'Hoàn thành set' }).nth(0).click();
+
+    // Set 2: working completed -> counts
+    await page.getByPlaceholder('kg').nth(1).fill('20');
+    await page.getByPlaceholder('reps').nth(1).fill('12');
+    await page.getByRole('button', { name: 'Hoàn thành set' }).nth(1).click();
+
+    // Set 3: drop completed -> counts
+    await typeBtns.nth(2).click();
+    await typeBtns.nth(2).click();
+    await page.getByPlaceholder('kg').nth(2).fill('15');
+    await page.getByPlaceholder('reps').nth(2).fill('10');
+    await page.getByRole('button', { name: 'Hoàn thành set' }).nth(2).click();
+
+    // Live draft check: 1 buổi • 1 bài • 2 sets (excludes warmup, includes working + drop)
+    await expect(page.getByText('1 buổi • 1 bài • 2 sets')).toBeVisible();
+
+    // Add Set 4 with reps filled WITHOUT ticking checkmark, then save session
+    await page.getByRole('button', { name: /Thêm Set chính/i }).first().click();
+    await page.getByPlaceholder('kg').nth(3).fill('12');
+    await page.getByPlaceholder('reps').nth(3).fill('12');
+    await page.getByRole('button', { name: /Lưu buổi/i }).click();
+
+    // Saved session check: unchecked working set with reps > 0 MUST now count (3 sets total)
+    await expect(page.getByText('1 buổi • 1 bài • 3 sets')).toBeVisible();
+  });
 });

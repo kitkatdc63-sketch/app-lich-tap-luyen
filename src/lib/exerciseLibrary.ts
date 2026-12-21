@@ -18,27 +18,49 @@ export const MUSCLE_CATEGORIES = [
 
 export function getMuscleCategory(muscleGroup: string): string {
   const lower = muscleGroup.toLowerCase();
-  if (lower.includes('ngực')) return 'Ngực';
+  if (lower.includes('ngực') || lower.includes('chest') || lower.includes('pec')) {
+    return 'Ngực';
+  }
   if (
     lower.includes('lưng') ||
     lower.includes('xô') ||
     lower.includes('lat') ||
+    lower.includes('back') ||
+    lower.includes('row') ||
+    lower.includes('pull') ||
     lower.includes('toàn thân sau')
   ) {
     return 'Lưng / Xô';
   }
-  if (lower.includes('vai')) return 'Vai';
-  if (lower.includes('tay trước')) return 'Tay trước';
-  if (lower.includes('tay sau')) return 'Tay sau';
+  if (lower.includes('vai') || lower.includes('shoulder') || lower.includes('delt')) {
+    return 'Vai';
+  }
+  if (lower.includes('tay trước') || lower.includes('bicep')) {
+    return 'Tay trước';
+  }
+  if (lower.includes('tay sau') || lower.includes('tricep')) {
+    return 'Tay sau';
+  }
   if (
     lower.includes('đùi') ||
     lower.includes('chân') ||
     lower.includes('mông') ||
-    lower.includes('bắp chuối')
+    lower.includes('bắp chuối') ||
+    lower.includes('leg') ||
+    lower.includes('quad') ||
+    lower.includes('hamstring') ||
+    lower.includes('glute') ||
+    lower.includes('calf')
   ) {
     return 'Chân / Mông';
   }
-  if (lower.includes('bụng') || lower.includes('core')) return 'Bụng / Core';
+  if (
+    lower.includes('bụng') ||
+    lower.includes('core') ||
+    /\babs?\b/.test(lower)
+  ) {
+    return 'Bụng / Core';
+  }
   return 'Khác';
 }
 

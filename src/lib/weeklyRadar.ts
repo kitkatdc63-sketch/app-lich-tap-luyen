@@ -1,13 +1,25 @@
-import type { LoggedExercise, WorkoutSession } from '../types/workout';
+import type { LoggedExercise, WorkoutSession, WorkoutSet } from '../types/workout';
 import { getMuscleCategory } from './exerciseLibrary';
+import { parseNum } from './progression';
 
 export interface MuscleRadarItem {
   category: string;
   shortLabel: string;
   weeklySets: number;
+  weeklyExercises: number;
   targetSets: number;
   daysSinceLast: number | null;
   status: 'done' | 'active' | 'due';
+}
+
+export interface WeeklyRadarSummary {
+  startISO: string;
+  endISO: string;
+  items: MuscleRadarItem[];
+  totalWeeklySets: number;
+  totalWeeklyExercises: number;
+  totalWeeklySessions: number;
+  otherWeeklySets: number;
 }
 
 const RADAR_CONFIG: Array<{
@@ -61,32 +73,58 @@ function diffDaysLocal(earlierISO: string, laterISO: string): number {
   return Math.round((b - a) / (1000 * 60 * 60 * 24));
 }
 
-export function getWeeklyMuscleRadar(
+function countEffectiveSets(sets: WorkoutSet[], isSavedSession: boolean): number {
+  let count = 0;
+  for (const s of sets) {
+    if (s.type === 'warmup') continue;
+    if (isSavedSession ? s.completed || parseNum(s.reps) > 0 : s.completed) {
+      count += 1;
+    }
+  }
+  return count;
+}
+
+export function getWeeklyRadarSummary(
   sessions: WorkoutSession[],
   referenceDateISO: string,
   draftExercises: LoggedExercise[] = [],
   excludeSessionId?: string
-): MuscleRadarItem[] {
+): WeeklyRadarSummary {
   const { startISO, endISO } = getWeekRangeISO(referenceDateISO);
 
   const weeklySetsByCat = new Map<string, number>();
+  const weeklyExercisesByCat = new Map<string, number>();
   const latestDateByCat = new Map<string, string>();
+  let totalWeeklySets = 0;
+  let totalWeeklyExercises = 0;
+  let totalWeeklySessions = 0;
+  let otherWeeklySets = 0;
+
+  const knownCategories = new Set(RADAR_CONFIG.map((c) => c.category));
 
   const accumulateExercises = (
     exercises: LoggedExercise[],
     dateISO: string,
-    inThisWeek: boolean
-  ) => {
+    inThisWeek: boolean,
+    isSavedSession: boolean
+  ): boolean => {
+    let sessionHasEffectiveSet = false;
     for (const ex of exercises) {
       const cat = getMuscleCategory(ex.muscleGroup);
-      const completedWorking = ex.sets.filter(
-        (s) => s.completed && s.type === 'working'
-      ).length;
+      const effectiveSets = countEffectiveSets(ex.sets, isSavedSession);
 
-      if (completedWorking === 0) continue;
+      if (effectiveSets === 0) continue;
+      sessionHasEffectiveSet = true;
 
       if (inThisWeek) {
-        weeklySetsByCat.set(cat, (weeklySetsByCat.get(cat) ?? 0) + completedWorking);
+        totalWeeklySets += effectiveSets;
+        totalWeeklyExercises += 1;
+        if (knownCategories.has(cat)) {
+          weeklySetsByCat.set(cat, (weeklySetsByCat.get(cat) ?? 0) + effectiveSets);
+          weeklyExercisesByCat.set(cat, (weeklyExercisesByCat.get(cat) ?? 0) + 1);
+        } else {
+          otherWeeklySets += effectiveSets;
+        }
       }
 
       if (dateISO <= referenceDateISO) {
@@ -96,22 +134,35 @@ export function getWeeklyMuscleRadar(
         }
       }
     }
+    return sessionHasEffectiveSet;
   };
 
   for (const s of sessions) {
     if (s.id === excludeSessionId) continue;
     const inWeek = s.workoutDate >= startISO && s.workoutDate <= endISO;
-    accumulateExercises(s.exercises, s.workoutDate, inWeek);
+    const hasEffective = accumulateExercises(s.exercises, s.workoutDate, inWeek, true);
+    if (inWeek && hasEffective) {
+      totalWeeklySessions += 1;
+    }
   }
 
   // Include live draft sets checked off today
   if (draftExercises.length > 0) {
     const draftInWeek = referenceDateISO >= startISO && referenceDateISO <= endISO;
-    accumulateExercises(draftExercises, referenceDateISO, draftInWeek);
+    const hasEffective = accumulateExercises(
+      draftExercises,
+      referenceDateISO,
+      draftInWeek,
+      false
+    );
+    if (draftInWeek && hasEffective) {
+      totalWeeklySessions += 1;
+    }
   }
 
-  return RADAR_CONFIG.map((cfg) => {
+  const items: MuscleRadarItem[] = RADAR_CONFIG.map((cfg) => {
     const weeklySets = weeklySetsByCat.get(cfg.category) ?? 0;
+    const weeklyExercises = weeklyExercisesByCat.get(cfg.category) ?? 0;
     const latestISO = latestDateByCat.get(cfg.category) ?? null;
     const daysSinceLast = latestISO ? diffDaysLocal(latestISO, referenceDateISO) : null;
 
@@ -126,9 +177,34 @@ export function getWeeklyMuscleRadar(
       category: cfg.category,
       shortLabel: cfg.shortLabel,
       weeklySets,
+      weeklyExercises,
       targetSets: cfg.targetSets,
       daysSinceLast,
       status,
     };
   });
+
+  return {
+    startISO,
+    endISO,
+    items,
+    totalWeeklySets,
+    totalWeeklyExercises,
+    totalWeeklySessions,
+    otherWeeklySets,
+  };
+}
+
+export function getWeeklyMuscleRadar(
+  sessions: WorkoutSession[],
+  referenceDateISO: string,
+  draftExercises: LoggedExercise[] = [],
+  excludeSessionId?: string
+): MuscleRadarItem[] {
+  return getWeeklyRadarSummary(
+    sessions,
+    referenceDateISO,
+    draftExercises,
+    excludeSessionId
+  ).items;
 }
