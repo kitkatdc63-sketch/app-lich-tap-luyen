@@ -122,6 +122,7 @@ export function loadLocalState(): AppState {
           '22222222-2222-4222-8222-222222222203',
           ['ex-overhead-press-smith', 'ex-rear-delt-fly'],
         ],
+        ['22222222-2222-4222-8222-222222222204', ['ex-hip-abduction-machine']],
       ]);
       const defaultsByTplId = new Map(defaults.map((t) => [t.id, t]));
       templatesToUse = templatesToUse.map((tpl) => {

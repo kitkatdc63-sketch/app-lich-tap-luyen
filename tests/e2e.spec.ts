@@ -224,6 +224,7 @@ test.describe('KTtrack E2E', () => {
       'Rear Delt Fly',
       'Cable Crunch',
       'Chest Press (Selector Machine)',
+      'Machine Hip Abduction',
     ]) {
       await dialog.getByPlaceholder(/Tìm bài tập/i).fill(name);
       await expect(dialog.getByText(name, { exact: true }).first()).toBeVisible();
