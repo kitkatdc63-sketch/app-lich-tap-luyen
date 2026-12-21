@@ -741,7 +741,7 @@ export function createDefaultTemplates(): WorkoutTemplate[] {
             'Bung cùi chỏ thẳng ngang 90° gây cấn khớp vai.',
             'Hạ nửa chừng không đủ biên độ kích thích vai trước.',
           ],
-          muscleWikiUrl: 'https://musclewiki.com/en-us/exercise/smith-machine-overhead-press',
+          muscleWikiUrl: 'https://musclewiki.com/en-us/exercise/smith-machine-seated-overhead-press',
           setupBadges: ['Ghế 75–85°', 'Không ưỡn lưng'],
           variants: ['Overhead press (Dumbbell)'],
           sets: 3,
@@ -790,7 +790,7 @@ export function createDefaultTemplates(): WorkoutTemplate[] {
     {
       id: '22222222-2222-4222-8222-222222222204',
       name: 'CHÂN',
-      subtitle: 'Đùi trước - Đùi sau - Cẳng chân',
+      subtitle: 'Đùi trước - Đùi sau - Mông - Cẳng chân',
       sortOrder: 3,
       updatedAt: now,
       exercises: [
@@ -1138,7 +1138,7 @@ export function createDefaultTemplates(): WorkoutTemplate[] {
             'Ngồi tụt mông về gót làm cơ gập hông (hip flexors) gánh hết lực.',
             'Giữ lưng thẳng đơ chỉ gập khớp hông như động tác cúi chào.',
           ],
-          muscleWikiUrl: 'https://musclewiki.com/en-us/exercise/cable-kneeling-crunch',
+          muscleWikiUrl: 'https://musclewiki.com/en-us/exercise/cable-rope-kneeling-crunch',
           setupBadges: ['Cuộn đốt sống', 'Cố định hông'],
           sets: 3,
           targetReps: '12–15',

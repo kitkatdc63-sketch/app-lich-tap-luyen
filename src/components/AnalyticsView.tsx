@@ -300,7 +300,10 @@ export function AnalyticsView({ templates, sessions }: AnalyticsViewProps) {
                     content={({ active, payload }) => {
                       if (!active || !payload || !payload[0]) return null;
                       const pt = payload[0].payload as ChartPoint;
-                      const tagMeta = pt.formTag ? FORM_TAGS[pt.formTag] : null;
+                      const tagMeta =
+                        pt.formTag && FORM_TAGS[pt.formTag]
+                          ? FORM_TAGS[pt.formTag]
+                          : null;
                       return (
                         <div className="rounded-xl border border-slate-700 bg-[#0D111A]/95 p-3 text-xs space-y-1 shadow-xl">
                           <p className="font-bold text-white">
@@ -347,9 +350,10 @@ export function AnalyticsView({ templates, sessions }: AnalyticsViewProps) {
                       if (cx === undefined || cy === undefined || !payload) {
                         return <g />;
                       }
-                      const fill = payload.formTag
-                        ? FORM_TAGS[payload.formTag].color
-                        : '#94a3b8';
+                      const fill =
+                        payload.formTag && FORM_TAGS[payload.formTag]
+                          ? FORM_TAGS[payload.formTag].color
+                          : '#94a3b8';
                       return (
                         <circle
                           key={`dot-${payload.sessionId}-${payload.dateISO}`}
@@ -400,7 +404,10 @@ export function AnalyticsView({ templates, sessions }: AnalyticsViewProps) {
           </h3>
           <div className="space-y-2">
             {[...dataPoints].reverse().map((pt) => {
-              const meta = pt.formTag ? FORM_TAGS[pt.formTag] : null;
+              const meta =
+                pt.formTag && FORM_TAGS[pt.formTag]
+                  ? FORM_TAGS[pt.formTag]
+                  : null;
               return (
                 <div
                   key={`${pt.sessionId}-${pt.dateISO}`}

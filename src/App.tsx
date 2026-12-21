@@ -409,7 +409,7 @@ export function App() {
             </button>
           </div>
         )}
-        {activeTab === 'workout' && (
+        <div className={activeTab === 'workout' ? '' : 'hidden'}>
           <ActiveWorkoutView
             templates={appState.templates}
             sessions={appState.sessions}
@@ -418,7 +418,7 @@ export function App() {
             onSaveSession={handleSaveSession}
             onSetCompleted={handleSetCompleted}
           />
-        )}
+        </div>
 
         {activeTab === 'history' && (
           <HistoryView

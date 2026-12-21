@@ -68,7 +68,7 @@ test.describe('KTtrack E2E', () => {
 
     // Verify in History
     await clickNavTab(page, 'Lịch sử', isMobile);
-    await expect(page.getByText('Lat Pulldown').first()).toBeVisible();
+    await expect(page.getByText('Lat Pulldown').locator('visible=true').first()).toBeVisible();
 
     // Verify duplicate aggregation in Analytics
     await clickNavTab(page, 'Biểu đồ', isMobile);
@@ -239,5 +239,43 @@ test.describe('KTtrack E2E', () => {
         )
         .toBe(true);
     }
+  });
+
+  test('switching tabs mid-edit preserves unsaved edits', async ({
+    page,
+    viewport,
+  }) => {
+    const isMobile = (viewport?.width ?? 1280) < 768;
+    await page.goto('/');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+
+    // Create & save an initial session
+    await page.getByRole('button', { name: 'Chọn bài tập hôm nay' }).first().click();
+    const dialog = page.locator('dialog[open]');
+    await dialog.getByPlaceholder(/Tìm bài tập/i).fill('Cable Crunch');
+    await dialog.getByRole('button', { name: /Thêm/i }).first().click();
+    await dialog.getByRole('button', { name: 'Đóng danh sách bài tập' }).click();
+
+    await page.getByPlaceholder('kg').first().fill('20');
+    await page.getByPlaceholder('reps').first().fill('15');
+    await page.getByRole('button', { name: 'Hoàn thành set' }).first().click();
+    await page.getByRole('button', { name: /Lưu buổi/i }).click();
+
+    // Enter Edit Mode from History
+    await clickNavTab(page, 'Lịch sử', isMobile);
+    await page.getByRole('button', { name: 'Sửa' }).click();
+    await expect(page.getByText('Đang sửa buổi tập')).toBeVisible();
+
+    // Modify weight WITHOUT saving yet
+    await page.getByPlaceholder('kg').first().fill('25');
+
+    // Switch away to Protein tab and back to Workout tab
+    await clickNavTab(page, 'Protein', isMobile);
+    await clickNavTab(page, 'Tập luyện', isMobile);
+
+    // Unsaved edit MUST still be there!
+    await expect(page.getByText('Đang sửa buổi tập')).toBeVisible();
+    await expect(page.getByPlaceholder('kg').first()).toHaveValue('25');
   });
 });

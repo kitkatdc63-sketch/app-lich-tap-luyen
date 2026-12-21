@@ -73,7 +73,15 @@ export function loadLocalState(): AppState {
               )?.replace(
                 'https://musclewiki.com/fr-fr/',
                 'https://musclewiki.com/en-us/'
-              );
+              )
+                ?.replace(
+                  '/exercise/smith-machine-overhead-press',
+                  '/exercise/smith-machine-seated-overhead-press'
+                )
+                .replace(
+                  '/exercise/cable-kneeling-crunch',
+                  '/exercise/cable-rope-kneeling-crunch'
+                );
               const next: typeof ex = {
                 ...ex,
                 primaryMuscles:

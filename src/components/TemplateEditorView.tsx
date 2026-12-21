@@ -302,7 +302,7 @@ export function TemplateEditorView({
                           value={ex.sets}
                           onChange={(e) =>
                             handleUpdateExercise(ex.id, {
-                              sets: Math.max(1, Number(e.target.value) || 1),
+                              sets: Math.min(15, Math.max(1, Number(e.target.value) || 1)),
                             })
                           }
                           className="w-full min-h-[38px] rounded-lg bg-[#121620] border border-slate-700 px-2.5 text-sm text-white"

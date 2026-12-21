@@ -13,7 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import type { AppState } from '../types/workout';
+import { FORM_TAGS, type AppState, type FormTag } from '../types/workout';
 
 interface SettingsModalProps {
   open: boolean;
@@ -132,9 +132,19 @@ export function SettingsModal({
         if (!validTemplates || !validSessions) {
           throw new Error('Dữ liệu templates hoặc sessions trong file JSON bị lỗi cấu trúc.');
         }
+        const sanitizedSessions = parsed.sessions.map((s) => ({
+          ...s,
+          exercises: s.exercises.map((ex) => ({
+            ...ex,
+            formTag:
+              ex.formTag && ex.formTag in FORM_TAGS
+                ? (ex.formTag as FormTag)
+                : null,
+          })),
+        }));
         const normalized: AppState = {
           templates: parsed.templates,
-          sessions: parsed.sessions,
+          sessions: sanitizedSessions,
           metrics: Array.isArray(parsed.metrics) ? parsed.metrics : [],
           settings: {
             ...appState.settings,
@@ -142,12 +152,8 @@ export function SettingsModal({
               ? parsed.settings
               : {}),
           },
-          deletedSessionIds: Array.isArray(parsed.deletedSessionIds)
-            ? parsed.deletedSessionIds
-            : [],
-          deletedTemplateIds: Array.isArray(parsed.deletedTemplateIds)
-            ? parsed.deletedTemplateIds
-            : [],
+          deletedSessionIds: [],
+          deletedTemplateIds: [],
         };
         onImportState(normalized);
         setAuthMsg({ type: 'ok', text: 'Đã nhập dữ liệu JSON thành công!' });

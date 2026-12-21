@@ -323,7 +323,7 @@ export function HistoryView({
                         ({ex.muscleGroup})
                       </span>
                     </div>
-                    {ex.formTag && (
+                    {ex.formTag && FORM_TAGS[ex.formTag] && (
                       <span
                         className={`px-2 py-0.5 rounded-full border text-[11px] font-medium ${FORM_TAGS[ex.formTag].bgClass} ${FORM_TAGS[ex.formTag].borderClass} ${FORM_TAGS[ex.formTag].textClass}`}
                       >

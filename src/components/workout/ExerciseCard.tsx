@@ -375,7 +375,7 @@ export function ExerciseCard({
               {ref.within7Days ? 'Tuần trước' : 'Lần gần nhất'} (
               {formatShortDate(ref.workoutDate)}):
             </span>
-            {ref.logged.formTag && (
+            {ref.logged.formTag && FORM_TAGS[ref.logged.formTag] && (
               <span
                 className={`px-2 py-0.5 rounded-full border text-[11px] font-medium ${FORM_TAGS[ref.logged.formTag].bgClass} ${FORM_TAGS[ref.logged.formTag].borderClass} ${FORM_TAGS[ref.logged.formTag].textClass}`}
               >
