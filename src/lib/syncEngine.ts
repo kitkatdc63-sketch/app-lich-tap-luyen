@@ -57,8 +57,10 @@ export function loadLocalState(): AppState {
                       'incline dumbbell curl (dumbbell)'
                 )
               : rawExercises;
+            const wasDeduped = deduped.length !== rawExercises.length;
             return {
               ...tpl,
+              updatedAt: wasDeduped ? new Date().toISOString() : tpl.updatedAt,
               exercises: deduped.map((ex) => {
                   const ref = defaultByName.get(ex.name.trim().toLowerCase());
                   if (!ref) return ex;
@@ -140,7 +142,11 @@ export function loadLocalState(): AppState {
             !existingNames.has(e.name.trim().toLowerCase())
         );
         return missing.length > 0
-          ? { ...tpl, exercises: [...tpl.exercises, ...missing] }
+          ? {
+              ...tpl,
+              updatedAt: new Date().toISOString(),
+              exercises: [...tpl.exercises, ...missing],
+            }
           : tpl;
       });
       const coreTplId = '22222222-2222-4222-8222-222222222205';
