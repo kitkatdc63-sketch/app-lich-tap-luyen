@@ -181,4 +181,30 @@ test.describe('KTtrack E2E', () => {
     ).toBeVisible();
     await expect(page.getByText('Không khóa gối', { exact: true })).toBeVisible();
   });
+
+  test('picker removes duplicate curl and info button expands details', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+
+    await page.getByRole('button', { name: 'Chọn bài tập hôm nay' }).first().click();
+    const dialog = page.locator('dialog[open]');
+    await dialog.getByPlaceholder(/Tìm bài tập/i).fill('incline');
+
+    await expect(dialog.getByText('Dumbbell Curl (incline)')).toBeVisible();
+    await expect(
+      dialog.getByText('Incline Dumbbell Curl (Dumbbell)')
+    ).toHaveCount(0);
+
+    await dialog
+      .getByRole('button', { name: 'Xem thông tin Dumbbell Curl (incline)' })
+      .click();
+    await expect(dialog.getByText('Các bước thực hiện')).toBeVisible();
+    await expect(dialog.getByText('Lỗi sai cần tránh')).toBeVisible();
+    await expect(
+      dialog.getByRole('link', { name: /Xem video 2 góc độ trên MuscleWiki/i })
+    ).toHaveAttribute('href', /^https:\/\/musclewiki\.com\/en-us\//);
+  });
 });

@@ -40,10 +40,22 @@ export function loadLocalState(): AppState {
       Array.isArray(parsed.templates) &&
       parsed.templates.length > 0 &&
       !hasLegacyDefaultTemplates
-        ? parsed.templates.map((tpl) => ({
-            ...tpl,
-            exercises: Array.isArray(tpl.exercises)
-              ? tpl.exercises.map((ex) => {
+        ? parsed.templates.map((tpl) => {
+            const rawExercises = Array.isArray(tpl.exercises) ? tpl.exercises : [];
+            const hasDbCurlIncline = rawExercises.some(
+              (ex) => ex.name.trim().toLowerCase() === 'dumbbell curl (incline)'
+            );
+            const deduped = hasDbCurlIncline
+              ? rawExercises.filter(
+                  (ex) =>
+                    ex.id !== 'ex-incline-db-curl' &&
+                    ex.name.trim().toLowerCase() !==
+                      'incline dumbbell curl (dumbbell)'
+                )
+              : rawExercises;
+            return {
+              ...tpl,
+              exercises: deduped.map((ex) => {
                   const ref = defaultByName.get(ex.name.trim().toLowerCase());
                   if (!ref) return ex;
                   return {
@@ -89,9 +101,9 @@ export function loadLocalState(): AppState {
                     images:
                       ex.images && ex.images.length > 0 ? ex.images : ref.images,
                   };
-                })
-              : [],
-          }))
+                }),
+            };
+          })
         : defaults;
 
     return {
